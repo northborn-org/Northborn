@@ -1,6 +1,7 @@
 ﻿using NaughtyAttributes;
 using UnityEngine;
 using Yarn.Unity;
+using TheNorth.GameEntities;
 
 namespace TheNorth
 {
@@ -59,7 +60,9 @@ namespace TheNorth
         float _speedMultiplier;
         float _speedMultiplierInAir;
         bool _canStandHere;
-        
+        StaminaSystem _stamina;
+        bool _sprintBlockedUntilRelease;
+
         // Платформы и движущиеся объекты
         Transform _currentPlatform;
         IMovingObject _currentPlatformMover;
@@ -77,10 +80,12 @@ namespace TheNorth
             _characterController = GetComponent<CharacterController>();
             _inputHandler = GetComponent<InputHandler>();
             _cameraController = GetComponent<PlayerCameraController>();
+            _stamina = GetComponent<StaminaSystem>();
 
             // Инициализируем камеру
             _cameraController.Initialize(transform, _inputHandler);
             _defaultCameraPivotPosition = _cameraController.GetCameraPivotLocalPosition();
+
         }
         void Start()
         {
@@ -120,6 +125,7 @@ namespace TheNorth
             }
 
             CheckStates();
+            HandleSprintStamina();
 
             if (IsAffectedByGravity)
                 ApplyGravity();
@@ -166,6 +172,32 @@ namespace TheNorth
                 _moveVelocityHorizontal = Vector3.zero;
                 _animator.SetFloat("moveX", 0f);
                 _animator.SetFloat("moveY", 0f);
+            }
+        }
+        void HandleSprintStamina()
+        {
+            if (_stamina == null)
+                return;
+
+            // После истощения ждём, пока игрок отпустит Shift.
+            if (_sprintBlockedUntilRelease)
+            {
+                if (!_inputHandler.Player.CachedSprintValue)
+                    _sprintBlockedUntilRelease = false;
+
+                IsSprinting = false;
+                return;
+            }
+
+            if (!IsSprinting)
+                return;
+
+            // Если стамины уже нет — прекращаем бег.
+            if (_stamina.IsExhausted ||
+                !_stamina.TrySpendSprintStamina(Time.deltaTime))
+            {
+                _sprintBlockedUntilRelease = true;
+                IsSprinting = false;
             }
         }
 

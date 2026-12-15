@@ -18,7 +18,7 @@ MonoBehaviour:
   _rarity: 0
   _interactions: 0
   _icon: {fileID: 0}
-  _model: {fileID: 5394870476770429935, guid: d5782eb82943b744585559bf0b5220ca, type: 3}
+  _model: {fileID: 0}
   _itemObjectPrefab: {fileID: 5394870476770429935, guid: d5782eb82943b744585559bf0b5220ca, type: 3}
   _damage: 5
   _delay: 1
@@ -34,4 +34,4 @@ MonoBehaviour:
   _coneAngle: 60
   _additionalRays: 16
   _projectilePrefab: {fileID: 7531471622485565298, guid: 2fb41b38ac93c4e4187a10244d56af95, type: 3}
-  _projectileForce: 10
+  _projectileForce: 50

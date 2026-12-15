@@ -44,11 +44,10 @@ namespace TheNorth.GameEntities
                 _isHit = true;
                 FreezeArrow(collision.transform);
 
-                entity.TakeDamage(PlayerEntity.Instance, 10);
+                entity.TakeDamage(PlayerEntity.Instance, 10, DamageType.Projectile);
                 Debug.Log($"Arrow hit: {entity.name}");
             }
         }
-
 
         private IEnumerator DestroyEntityByTime()
         {
