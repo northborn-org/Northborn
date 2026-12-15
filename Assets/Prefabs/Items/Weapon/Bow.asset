@@ -9,18 +9,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ba5d239523b4332409e760a4aa59fba2, type: 3}
+  m_Script: {fileID: 11500000, guid: c644ce008e199b142ace7a32c02f9552, type: 3}
   m_Name: Bow
-  m_EditorClassIdentifier: 
-  _idName: item_weapon_bow
-  _name: "\u041B\u0443\u043A"
-  _description: "\u041E\u0431\u044B\u0447\u043D\u044B\u0439 \u0434\u0435\u0440\u0435\u0432\u044F\u043D\u043D\u044B\u0439
-    \u043B\u0443\u043A, \u043F\u0440\u0438\u0433\u043E\u0434\u0438\u0442\u0441\u044F
-    \u043D\u0430 \u043E\u0445\u043E\u0442\u0435 \u0438 \u043D\u0430 \u0432\u043E\u0439\u043D\u0435"
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Items.RangedData
+  _idName: item_weapon_bowfix
+  _name: Bow
+  _description: 
   _rarity: 0
-  _interactions: 6
+  _interactions: 0
   _icon: {fileID: 0}
-  _model: {fileID: 919132149155446097, guid: e07de60e836858141941ac16fac22e4f, type: 3}
+  _model: {fileID: 5394870476770429935, guid: d5782eb82943b744585559bf0b5220ca, type: 3}
   _itemObjectPrefab: {fileID: 5394870476770429935, guid: d5782eb82943b744585559bf0b5220ca, type: 3}
   _damage: 5
   _delay: 1
@@ -35,3 +33,5 @@ MonoBehaviour:
   _isRanged: 1
   _coneAngle: 60
   _additionalRays: 16
+  _projectilePrefab: {fileID: 7531471622485565298, guid: 2fb41b38ac93c4e4187a10244d56af95, type: 3}
+  _projectileForce: 10

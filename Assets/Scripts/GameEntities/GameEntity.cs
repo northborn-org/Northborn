@@ -14,6 +14,8 @@ namespace TheNorth.GameEntities
         [SerializeField, Label("Current Health")] protected int _health;
         [SerializeField] protected float _resistance;
         [SerializeField] protected bool _isInvincible;
+        /// <summary>Нижняя граница HP: 0 — обычное поведение, 1 — боец не может умереть (тренировка).</summary>
+        public int MinHealth { get; set; }
         [SerializeField] private bool _isLogTakeDamage = false;
 
         /// <summary>
@@ -22,6 +24,7 @@ namespace TheNorth.GameEntities
         /// </summary>
         public event Action<GameEntity, int> Damaged;
         public event Action Died;
+        public event Func<GameEntity, int, bool> DamageBlockRequested;
 
         public int MaxHealth => _maxHealth;
         public int Health => _health;
@@ -36,7 +39,13 @@ namespace TheNorth.GameEntities
             if (_isInvincible || damage <= 0)
                 return;
 
+            if (DamageBlockRequested?.Invoke(inflictor, damage) == true)
+                return;
+
             _health -= damage;
+
+            if (MinHealth > 0 && _health < MinHealth)
+                _health = MinHealth;
 
             Damaged?.Invoke(inflictor, damage);
 
@@ -52,6 +61,7 @@ namespace TheNorth.GameEntities
 
             Damaged = null;
             Died = null;
+            DamageBlockRequested = null;
 
             Destroy(gameObject);
         }
@@ -74,6 +84,11 @@ namespace TheNorth.GameEntities
         public void UpdateResistance(float resistance)
         {
             _resistance += resistance;
+        }
+
+        public void RestoreHealth()
+        {
+            _health = _maxHealth;
         }
     }
 }

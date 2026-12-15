@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c644ce008e199b142ace7a32c02f9552, type: 3}
+  m_Name: Axe
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Items.RangedData
+  _idName: item_weapon_axe
+  _name: "\u041C\u0435\u0442\u0430\u0442\u0435\u043B\u044C\u043D\u044B\u0439 \u0442\u043E\u043F\u043E\u0440"
+  _description: 
+  _rarity: 0
+  _interactions: 6
+  _icon: {fileID: 0}
+  _model: {fileID: 919132149155446097, guid: c349dae9af8feb5408c0b418f5388976, type: 3}
+  _itemObjectPrefab: {fileID: 6442892581370210933, guid: 06700a9adfa7e7245996b2700707cca1, type: 3}
+  _damage: 10
+  _delay: 1
+  _distance: 2
+  _speed: 0
+  _layer:
+    serializedVersion: 2
+    m_Bits: 0
+  _hitEffect: {fileID: 0}
+  _hit: {fileID: 0}
+  _swing: {fileID: 0}
+  _isRanged: 1
+  _coneAngle: 60
+  _additionalRays: 16
+  _projectilePrefab: {fileID: 7531471622485565298, guid: b66a226094eb5844985acbe916ee1ac1, type: 3}
+  _projectileForce: 14

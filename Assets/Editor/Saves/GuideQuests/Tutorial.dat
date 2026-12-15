@@ -1,0 +1,65 @@
+{
+  "NodePositions": {
+    "56174": {
+      "x": -272.0,
+      "y": 8.0,
+      "normalized": {
+        "x": -0.9995678,
+        "y": 0.0293990523,
+        "magnitude": 1.0,
+        "sqrMagnitude": 1.00000012
+      },
+      "magnitude": 272.1176,
+      "sqrMagnitude": 74048.0
+    },
+    "56184": {
+      "x": 0.0,
+      "y": 0.0,
+      "magnitude": 0.0,
+      "sqrMagnitude": 0.0
+    },
+    "56182": {
+      "x": 0.0,
+      "y": 0.0,
+      "magnitude": 0.0,
+      "sqrMagnitude": 0.0
+    },
+    "56180": {
+      "x": -203.0,
+      "y": 176.0,
+      "normalized": {
+        "x": -0.755566239,
+        "y": 0.6550722,
+        "magnitude": 1.0,
+        "sqrMagnitude": 0.99999994
+      },
+      "magnitude": 268.672668,
+      "sqrMagnitude": 72185.0
+    },
+    "56178": {
+      "x": 294.0,
+      "y": 385.0,
+      "normalized": {
+        "x": 0.6069136,
+        "y": 0.7947678,
+        "magnitude": 1.0,
+        "sqrMagnitude": 1.0
+      },
+      "magnitude": 484.4182,
+      "sqrMagnitude": 234661.0
+    },
+    "56176": {
+      "x": 27.0,
+      "y": 202.0,
+      "normalized": {
+        "x": 0.132485121,
+        "y": 0.991185,
+        "magnitude": 1.0,
+        "sqrMagnitude": 1.0
+      },
+      "magnitude": 203.796463,
+      "sqrMagnitude": 41533.0
+    }
+  },
+  "Edges": []
+}

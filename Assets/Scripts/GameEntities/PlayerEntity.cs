@@ -3,6 +3,7 @@ using System.Collections;
 using TheNorth.Dialogue;
 using UnityEngine;
 using Zenject;
+using Yarn.Unity;
 
 namespace TheNorth.GameEntities
 {
@@ -20,6 +21,26 @@ namespace TheNorth.GameEntities
         public static PlayerEntity Instance { get; private set; }
         public static DialogueSpeaker Speaker { get; set; }
 
+        private DialogueRunner _dialogueRunner;
+        private bool _dialogueActive;
+
+        private void Start()
+        {
+            _dialogueRunner = FindFirstObjectByType<DialogueRunner>();
+            if (_dialogueRunner == null) return;
+
+            _dialogueRunner.onDialogueStart.AddListener(OnDialogueStarted);
+            _dialogueRunner.onDialogueComplete.AddListener(OnDialogueCompleted);
+        }
+
+        private void OnDestroy()
+        {
+            if (_dialogueRunner == null) return;
+
+            _dialogueRunner.onDialogueStart.RemoveListener(OnDialogueStarted);
+            _dialogueRunner.onDialogueComplete.RemoveListener(OnDialogueCompleted);
+        }
+
         private void Awake()
         {
             Instance = this;
@@ -27,6 +48,8 @@ namespace TheNorth.GameEntities
 
         void Update()
         {
+            if (_dialogueActive) return;
+
             if (!_gameFlowManager.IsPaused && _input.Player.Attack.IsPressed())
             {
                 if (_isArmed)
@@ -58,5 +81,8 @@ namespace TheNorth.GameEntities
             _isInvincible = false;
             UpdateResistance(20);
         }
+
+        private void OnDialogueStarted() => _dialogueActive = true;
+        private void OnDialogueCompleted() => _dialogueActive = false;
     }
 }

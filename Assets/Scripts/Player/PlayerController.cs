@@ -1,5 +1,6 @@
 ﻿using NaughtyAttributes;
 using UnityEngine;
+using Yarn.Unity;
 
 namespace TheNorth
 {
@@ -67,6 +68,9 @@ namespace TheNorth
         Vector3 _lastPlatformVelocity;
         bool _wasOnPlatformLastFrame;
 
+        private DialogueRunner _dialogueRunner;
+        private bool _dialogueActive;
+
         void Awake()
         {
             // Получаем обязательные компоненты
@@ -97,6 +101,13 @@ namespace TheNorth
             _defaultHeight = _characterController.height;
             _defaultCenter = _characterController.center;
 
+            _dialogueRunner = FindFirstObjectByType<DialogueRunner>();
+            if (_dialogueRunner != null)
+            {
+                _dialogueRunner.onDialogueStart.AddListener(OnDialogueStarted);
+                _dialogueRunner.onDialogueComplete.AddListener(OnDialogueCompleted);
+            }
+
             Debug.Log("PlayerController initialized successfully");
         }
         void Update()
@@ -123,12 +134,25 @@ namespace TheNorth
             
             if (!IsGrounded && _moveVelocityHorizontalInAir == Vector3.zero)
                 _moveVelocityHorizontalInAir = _moveVelocityHorizontal;
-            
-            if (CanJump)
+
+            if (CanJump && !_dialogueActive)
                 ApplyJump();
 
-            if (CanMove)
+            if (CanMove && !_dialogueActive)
+            {
                 ApplyMove();
+            }
+            else if (_dialogueActive)
+            {
+                // Гасим остаточную скорость, иначе персонаж «доезжает» по инерции.
+                _moveVelocityHorizontal = Vector3.zero;
+
+                if (_animator != null)
+                {
+                    _animator.SetFloat("moveX", 0f);
+                    _animator.SetFloat("moveY", 0f);
+                }
+            }
 
             FinalizeMove();
             _characterController.Move(_moveVelocity * Time.deltaTime);
@@ -480,6 +504,17 @@ namespace TheNorth
                 _lastPlatformVelocity = _platformVelocity;
 
             _moveVelocity = _moveVelocityHorizontal + _moveVelocityVertical;
+        }
+
+        private void OnDialogueStarted() => _dialogueActive = true;
+        private void OnDialogueCompleted() => _dialogueActive = false;
+
+        private void OnDestroy()
+        {
+            if (_dialogueRunner == null) return;
+
+            _dialogueRunner.onDialogueStart.RemoveListener(OnDialogueStarted);
+            _dialogueRunner.onDialogueComplete.RemoveListener(OnDialogueCompleted);
         }
     }
 }

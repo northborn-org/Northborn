@@ -1,50 +1,135 @@
-﻿using TheNorth.Assets.Scripts.GameEntities;
-using TheNorth.Attributes;
+﻿using TheNorth.Attributes;
 using TheNorth.GameEntities;
-using TheNorth.Quest.Tasks;
+using TheNorth.Items;
 using UnityEngine;
 using Yarn.Unity;
 
-namespace TheNorth.Assets.Scripts.Quest.Tasks
+namespace TheNorth.Quest.Tasks
 {
     [TaskInfo]
-    public class ArcheryCompetitionTask : Task
+    public class ArcheryCompetitionTask : TutorialStageTask
     {
-        [Header("Yarn Integration")]
-        [SerializeField] private string _variableName;
+        [Header("Сцена")]
+        [SerializeField] private string _targetGroupId = "archery";
 
-        [SerializeField] private int _targetsCount;
+        [Header("Правила раунда")]
+        [SerializeField] private string _variableName = "$bowpoints";
+        [SerializeField, Min(1)] private int _shots = 3;
+        [SerializeField] private int _winThreshold = 17;
+        [SerializeField, Min(0f)] private float _roundEndDelay = 1.5f;
 
-        private int _currentHits;
-        private VariableStorageBehaviour _variableStorage;
+        private TrainingTargets _targets;
+        private VariableStorageBehaviour _storage;
+        private PlayerEntity _player;
+        private DialogueRunner _dialogueRunner;
 
-        public override void Init()
+        private int _score;
+        private int _shotsFired;
+        private float _timeSinceShot;
+        private bool _roundEnded;
+        private int _scoredHits;
+
+        protected override void Bind()
         {
-            _variableStorage = FindAnyObjectByType<VariableStorageBehaviour>();
-            _currentHits = 0;
-            UpdateYarnVariable(0);
+            _score = 0;
+            _shotsFired = 0;
+            _timeSinceShot = 0f;
+            _roundEnded = false;
+            _scoredHits = 0;
 
-            var targets = FindObjectsByType<AimEntity>(FindObjectsSortMode.None);
-            _targetsCount = targets.Length * 11;
+            _targets = TrainingTargets.Get(_targetGroupId);
+            if (_targets == null)
+            {
+                Debug.LogError($"ArcheryCompetitionTask: группа мишеней '{_targetGroupId}' не найдена.");
+                return;
+            }
 
-            foreach (var target in targets)
-                target.Died += OnTargetHit;
+            if (_targets.Count == 0)
+            {
+                Debug.LogWarning(
+                    $"ArcheryCompetitionTask: в группе '{_targetGroupId}' нет ни одной TargetBoard — " +
+                    "очки начисляться не будут. Добавьте TargetBoard на мишени.");
+            }
+
+            _storage = FindFirstObjectByType<VariableStorageBehaviour>();
+            if (_storage == null)
+                Debug.LogWarning("ArcheryCompetitionTask: хранилище переменных Yarn не найдено.");
+
+            _player = PlayerEntity.Instance;
+            if (_player == null)
+            {
+                Debug.LogError("ArcheryCompetitionTask: PlayerEntity.Instance == null.");
+                return;
+            }
+
+            _dialogueRunner = FindFirstObjectByType<DialogueRunner>();
+
+            _targets.Scored += OnScored;
+            _player.Attacked += OnPlayerAttacked;
+
+            SetScoreVariable(0);
         }
 
-        private void OnTargetHit()
+        protected override void Unbind()
         {
-            _currentHits += 11;
-            UpdateYarnVariable(_currentHits);
+            if (_targets != null)
+                _targets.Scored -= OnScored;
 
-            Debug.Log($"Текущие очки за попадание: {_currentHits}");
-
-            if (_currentHits >= _targetsCount)
-                TaskCompleted?.Invoke();
+            if (_player != null)
+                _player.Attacked -= OnPlayerAttacked;
         }
 
-        private void UpdateYarnVariable(float value)
+        public override void Tick(float deltaTime)
         {
-            _variableStorage?.SetValue(_variableName, value);
+            if (_roundEnded) return;
+
+            // Раунд заканчивается, когда отстреляны все стрелы и последняя успела долететь.
+            if (_shotsFired < _shots) return;
+
+            _timeSinceShot += deltaTime;
+
+            if (_timeSinceShot >= _roundEndDelay)
+                EndRound();
+        }
+
+        private void OnPlayerAttacked()
+        {
+            if (_roundEnded) return;
+
+            if (_dialogueRunner != null && _dialogueRunner.IsDialogueRunning) return;
+
+            // Считаем только выстрелы из лука: на этапе у игрока может оказаться и меч.
+            if (_player == null || _player.Weapon == null || _player.Weapon.WeaponData is not RangedData)
+                return;
+
+            _shotsFired++;
+            _timeSinceShot = 0f;
+        }
+
+        private void OnScored(int points)
+        {
+            if (_roundEnded) return;
+
+            // Засчитываем ровно столько попаданий, сколько выстрелов/бросков в раунде.
+            if (_scoredHits >= _shots) return;
+
+            _scoredHits++;
+            _score += points;
+            SetScoreVariable(_score);
+        }
+
+        private void EndRound()
+        {
+            if (_roundEnded) return;
+            _roundEnded = true;
+
+            Debug.Log($"Лук: {_score} очков. Проходной балл: {_winThreshold}.");
+            FinishRound(_score >= _winThreshold);
+        }
+
+        private void SetScoreVariable(int value)
+        {
+            _storage?.SetValue(_variableName, value);
         }
     }
 }
