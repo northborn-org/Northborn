@@ -30,6 +30,3 @@ MonoBehaviour:
   _hitEffect: {fileID: 3805827236378106100, guid: 33440f2a7e5b7484394bcd8334311852, type: 3}
   _hit: {fileID: 0}
   _swing: {fileID: 0}
-  _isRanged: 0
-  _coneAngle: 60
-  _additionalRays: 16

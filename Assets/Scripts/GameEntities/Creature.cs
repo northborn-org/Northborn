@@ -26,7 +26,7 @@ namespace TheNorth.GameEntities
         [SerializeField] private Inventory _startInventory = new();
         [SerializeField] private bool _isLogTryAttack = false;
 
-        [Header("Dynamic Fields")]
+        [Header("Dinamic Fields")]
         [SerializeField, ReadOnly] protected Inventory _inventory = new();
 
         private GameObject _instantiatedWeapon;

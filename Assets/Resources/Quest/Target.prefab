@@ -13,7 +13,6 @@ GameObject:
   - component: {fileID: 5975150106802615040}
   - component: {fileID: 8064067621219626983}
   - component: {fileID: 8194663190033980698}
-  - component: {fileID: 8235474378949901032}
   m_Layer: 6
   m_Name: Target
   m_TagString: Untagged
@@ -131,20 +130,3 @@ MonoBehaviour:
   _resistance: 0
   _isInvincible: 1
   _isLogTakeDamage: 0
---- !u!114 &8235474378949901032
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6731256453782642555}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9379f34b207df6548947a3296fc63a45, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Quest.TargetBoard
-  _bullseyeRadius: 0.15
-  _innerRadius: 0.35
-  _bullseyePoints: 11
-  _innerPoints: 5
-  _outerPoints: 1

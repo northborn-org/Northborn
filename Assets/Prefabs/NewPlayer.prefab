@@ -1922,8 +1922,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 5849889543359201363}
   - {fileID: 101922249066946154}
+  - {fileID: 5849889543359201363}
   m_Father: {fileID: 3666649813483250024}
   m_LocalEulerAnglesHint: {x: 43.78, y: 0, z: 0}
 --- !u!1 &6165140645876529999
@@ -2676,9 +2676,9 @@ MonoBehaviour:
       _armor: {fileID: 0}
   _faction: 0
   _isLogChangeFaction: 0
-  parryDuration: 0.25
-  _isBlocking: 0
-  _stamina: {fileID: 0}
+  _somePlayerBool: 0
+  parryDuration: 0.5
+  bowController: {fileID: 0}
 --- !u!114 &6962517407075896005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2712,6 +2712,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _weaponData: {fileID: 0}
   audioSource: {fileID: 0}
+  _arrowSpawnPoint: {fileID: 0}
 --- !u!114 &4683604265658828347
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3643,7 +3644,7 @@ PrefabInstance:
       value: -7.8567758
       objectReference: {fileID: 0}
     - target: {fileID: 1406930999905055030, guid: 4d9eeadc131b9a8459a80fb5afde79f4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 1f3805b5860abf04e81dc1d31b4622f8, type: 2}
     - target: {fileID: 1564860333797465651, guid: 4d9eeadc131b9a8459a80fb5afde79f4, type: 3}
@@ -3671,7 +3672,7 @@ PrefabInstance:
       value: -7.6263437
       objectReference: {fileID: 0}
     - target: {fileID: 2321523695958950486, guid: 4d9eeadc131b9a8459a80fb5afde79f4, type: 3}
-      propertyPath: m_Materials.Array.data[0]
+      propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 061244804a8367a498e5e2b5b49520d8, type: 2}
     - target: {fileID: 2559285840627121667, guid: 4d9eeadc131b9a8459a80fb5afde79f4, type: 3}

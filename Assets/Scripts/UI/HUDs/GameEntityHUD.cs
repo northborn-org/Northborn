@@ -22,10 +22,6 @@ namespace TheNorth.UI
         [SerializeField] Slider _healthBarSlider;
         [SerializeField] TextMeshProUGUI _healthBarText;
 
-        [Header("Stamina Bar")]
-        [SerializeField] Slider _staminaBarSlider;
-        [SerializeField] TextMeshProUGUI _staminaBarText;
-
         [Header("Equipment Bar")]
         [SerializeField] private GameObject _equippedBar;
         private List<SlotHUD> _slots;
@@ -43,12 +39,13 @@ namespace TheNorth.UI
             _gameEntity.Inventory.ItemAdded -= OnItemAdded;
             _gameEntity.Inventory.ItemRemoved -= OnItemRemoved;
         }
+        void Start()
+        {
+            UpdateHealthBar();
+        }
 
         private void Update()
         {
-            UpdateHealthBar();
-            UpdateStaminaBar();
-
             var index = 0;
             var isAlphaButtonPressed = false;
 
@@ -93,18 +90,6 @@ namespace TheNorth.UI
         {
             _healthBarSlider.value = _gameEntity.HealthValue;
             _healthBarText.text = $"{_gameEntity.Health}";
-        }
-
-        public void UpdateStaminaBar()
-        {
-            if (_gameEntity == null || _gameEntity.StaminaSystem == null)
-                return;
-
-            _staminaBarSlider.value =
-                _gameEntity.StaminaSystem.StaminaValue;
-
-            _staminaBarText.text =
-                $"{Mathf.CeilToInt(_gameEntity.StaminaSystem.CurrentStamina)}";
         }
 
         void OnGameEntityDamaged(GameEntity inflictor, int damage)

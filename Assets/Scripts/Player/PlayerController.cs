@@ -1,7 +1,5 @@
 ﻿using NaughtyAttributes;
 using UnityEngine;
-using Yarn.Unity;
-using TheNorth.GameEntities;
 
 namespace TheNorth
 {
@@ -60,9 +58,7 @@ namespace TheNorth
         float _speedMultiplier;
         float _speedMultiplierInAir;
         bool _canStandHere;
-        StaminaSystem _stamina;
-        bool _sprintBlockedUntilRelease;
-
+        
         // Платформы и движущиеся объекты
         Transform _currentPlatform;
         IMovingObject _currentPlatformMover;
@@ -71,21 +67,16 @@ namespace TheNorth
         Vector3 _lastPlatformVelocity;
         bool _wasOnPlatformLastFrame;
 
-        private DialogueRunner _dialogueRunner;
-        private bool _dialogueActive;
-
         void Awake()
         {
             // Получаем обязательные компоненты
             _characterController = GetComponent<CharacterController>();
             _inputHandler = GetComponent<InputHandler>();
             _cameraController = GetComponent<PlayerCameraController>();
-            _stamina = GetComponent<StaminaSystem>();
 
             // Инициализируем камеру
             _cameraController.Initialize(transform, _inputHandler);
             _defaultCameraPivotPosition = _cameraController.GetCameraPivotLocalPosition();
-
         }
         void Start()
         {
@@ -106,13 +97,6 @@ namespace TheNorth
             _defaultHeight = _characterController.height;
             _defaultCenter = _characterController.center;
 
-            _dialogueRunner = FindFirstObjectByType<DialogueRunner>();
-            if (_dialogueRunner != null)
-            {
-                _dialogueRunner.onDialogueStart.AddListener(OnDialogueStarted);
-                _dialogueRunner.onDialogueComplete.AddListener(OnDialogueCompleted);
-            }
-
             Debug.Log("PlayerController initialized successfully");
         }
         void Update()
@@ -125,7 +109,6 @@ namespace TheNorth
             }
 
             CheckStates();
-            HandleSprintStamina();
 
             if (IsAffectedByGravity)
                 ApplyGravity();
@@ -140,25 +123,12 @@ namespace TheNorth
             
             if (!IsGrounded && _moveVelocityHorizontalInAir == Vector3.zero)
                 _moveVelocityHorizontalInAir = _moveVelocityHorizontal;
-
-            if (CanJump && !_dialogueActive)
+            
+            if (CanJump)
                 ApplyJump();
 
-            if (CanMove && !_dialogueActive)
-            {
+            if (CanMove)
                 ApplyMove();
-            }
-            else if (_dialogueActive)
-            {
-                // Гасим остаточную скорость, иначе персонаж «доезжает» по инерции.
-                _moveVelocityHorizontal = Vector3.zero;
-
-                if (_animator != null)
-                {
-                    _animator.SetFloat("moveX", 0f);
-                    _animator.SetFloat("moveY", 0f);
-                }
-            }
 
             FinalizeMove();
             _characterController.Move(_moveVelocity * Time.deltaTime);
@@ -172,32 +142,6 @@ namespace TheNorth
                 _moveVelocityHorizontal = Vector3.zero;
                 _animator.SetFloat("moveX", 0f);
                 _animator.SetFloat("moveY", 0f);
-            }
-        }
-        void HandleSprintStamina()
-        {
-            if (_stamina == null)
-                return;
-
-            // После истощения ждём, пока игрок отпустит Shift.
-            if (_sprintBlockedUntilRelease)
-            {
-                if (!_inputHandler.Player.CachedSprintValue)
-                    _sprintBlockedUntilRelease = false;
-
-                IsSprinting = false;
-                return;
-            }
-
-            if (!IsSprinting)
-                return;
-
-            // Если стамины уже нет — прекращаем бег.
-            if (_stamina.IsExhausted ||
-                !_stamina.TrySpendSprintStamina(Time.deltaTime))
-            {
-                _sprintBlockedUntilRelease = true;
-                IsSprinting = false;
             }
         }
 
@@ -536,17 +480,6 @@ namespace TheNorth
                 _lastPlatformVelocity = _platformVelocity;
 
             _moveVelocity = _moveVelocityHorizontal + _moveVelocityVertical;
-        }
-
-        private void OnDialogueStarted() => _dialogueActive = true;
-        private void OnDialogueCompleted() => _dialogueActive = false;
-
-        private void OnDestroy()
-        {
-            if (_dialogueRunner == null) return;
-
-            _dialogueRunner.onDialogueStart.RemoveListener(OnDialogueStarted);
-            _dialogueRunner.onDialogueComplete.RemoveListener(OnDialogueCompleted);
         }
     }
 }

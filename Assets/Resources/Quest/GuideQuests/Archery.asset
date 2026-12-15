@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-2106058660125157860
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e5b5f8ac3d2943409b441407f9edd41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Assets.Scripts.Quest.Tasks.ArcheryCompetitionTask
+  _enemiesPrefab:
+  - {fileID: 8194663190033980698, guid: b7067082c0f70e54d9409fcf7d7586d9, type: 3}
+  _transformPrefab: {fileID: 3382450945604228087, guid: a7737f510e947fa49b8a8fb0798db71c, type: 3}
+  _variableName: $playerHits
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8fc2d9f749a470246af70a1f515f00d4, type: 3}
+  m_Name: Archery
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Quest.Quest
+  _description: 
+  _tasks:
+  - {fileID: 7120100128323332173}
+--- !u!114 &7120100128323332173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e5b5f8ac3d2943409b441407f9edd41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Assets.Scripts.Quest.Tasks.ArcheryCompetitionTask
+  _enemiesPrefab:
+  - {fileID: 8194663190033980698, guid: b7067082c0f70e54d9409fcf7d7586d9, type: 3}
+  _transformPrefab: {fileID: 3382450945604228087, guid: a7737f510e947fa49b8a8fb0798db71c, type: 3}
+  _variableName: $bowpoints
