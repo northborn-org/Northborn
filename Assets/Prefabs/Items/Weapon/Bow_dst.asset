@@ -19,7 +19,7 @@ MonoBehaviour:
   _interactions: 6
   _icon: {fileID: 0}
   _model: {fileID: 7004734136822316675, guid: 434779c710d313b40b1b51182c0104a2, type: 3}
-  _itemObjectPrefab: {fileID: 8360029159494934977, guid: 5c3ad4bfb9926464f8846e31c580519f, type: 3}
+  _itemObjectPrefab: {fileID: 8360029159494934977, guid: 2c2701010ba461a4d8151ed88cd06df0, type: 3}
   _damage: 10
   _delay: 0.5
   _distance: 0

@@ -1,8 +1,8 @@
-﻿<<declare $playerName = "" as string>>
+﻿title: Training_Start
+---
+<<declare $playerName = "" as string>>
 <<declare $playerHits = 0 as number>>
 
-title: Training_Start
----
 РЕЙВНИР: – Хейль, {$playerName}! Ну полно сидеть, темным думам даваться! 
 РЕЙВНИР: – Пойдем-ка, брат, вспомним былые дни в тренировке. Боль устраняется болью, ярла уже не воротить, а коль смотреть туда будешь, так к мертвым тебя и повернет Урд.
 <<move_to_training_zone>> 
