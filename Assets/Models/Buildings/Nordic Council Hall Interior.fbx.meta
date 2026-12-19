@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: base
+    second: {fileID: 2100000, guid: 75ce9c6efb6de654ea1ca78f1df883ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: brown
     second: {fileID: 2100000, guid: 3fbdb5b5a3d0c8c4ba426ccb43deae0a, type: 2}
   - first:
@@ -62,8 +67,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: floor
+    second: {fileID: 2100000, guid: c9cedf29bc31c284cb76e7ca0b4afa05, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: gray
     second: {fileID: 2100000, guid: 7307c34aec6308940b08f5ff46405385, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: iron
+    second: {fileID: 2100000, guid: ce84d0a5b49b7294a8783fb587f3f85e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -194,7 +209,7 @@ ModelImporter:
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
   referencedClips: []
-  importAnimation: 1
+  importAnimation: 0
   humanDescription:
     serializedVersion: 3
     human: []
