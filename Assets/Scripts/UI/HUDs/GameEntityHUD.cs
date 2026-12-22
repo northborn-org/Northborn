@@ -11,7 +11,7 @@ namespace TheNorth.UI
 {
     /// <summary>
     /// Рисует и обновляет Head-Up Display некой <see cref="GameEntity"/>
-    /// <br> Пока рисует только HealthBar </br>
+    /// <br> Рисует HealthBar, StaminaBar и панель экипировки </br>
     /// </summary>
     public class GameEntityHUD : MonoBehaviour
     {
@@ -22,12 +22,18 @@ namespace TheNorth.UI
         [SerializeField] Slider _healthBarSlider;
         [SerializeField] TextMeshProUGUI _healthBarText;
 
+        [Header("Stamina Bar")]
+        [SerializeField] Slider _staminaBarSlider;
+        [SerializeField] TextMeshProUGUI _staminaBarText;
+        private StaminaSystem _stamina;
+
         [Header("Equipment Bar")]
         [SerializeField] private GameObject _equippedBar;
         private List<SlotHUD> _slots;
 
         void OnEnable()
         {
+            _stamina = _gameEntity.GetComponent<StaminaSystem>();
             _slots = _equippedBar.GetComponentsInChildren<SlotHUD>().ToList();
             _gameEntity.Damaged += OnGameEntityDamaged;
             _gameEntity.Inventory.ItemAdded += OnItemAdded;
@@ -46,6 +52,10 @@ namespace TheNorth.UI
 
         private void Update()
         {
+            // У StaminaSystem нет событий, поэтому обновляем каждый кадр.
+            // Вызов стоит в начале, чтобы его не пропустил return ниже.
+            UpdateStaminaBar();
+
             var index = 0;
             var isAlphaButtonPressed = false;
 
@@ -90,6 +100,18 @@ namespace TheNorth.UI
         {
             _healthBarSlider.value = _gameEntity.HealthValue;
             _healthBarText.text = $"{_gameEntity.Health}";
+        }
+
+        public void UpdateStaminaBar()
+        {
+            if (_stamina == null)
+                return;
+
+            if (_staminaBarSlider != null)
+                _staminaBarSlider.value = _stamina.CurrentStamina / _stamina.MaxStamina;
+
+            if (_staminaBarText != null)
+                _staminaBarText.text = $"{Mathf.FloorToInt(_stamina.CurrentStamina)}";
         }
 
         void OnGameEntityDamaged(GameEntity inflictor, int damage)

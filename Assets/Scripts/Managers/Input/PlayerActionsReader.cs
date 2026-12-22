@@ -207,9 +207,5 @@ namespace TheNorth
         public void OnPrevious(CallbackContext context) => _previous = context;
 
         public void OnInventory(CallbackContext context) => _inventory = context;
-        public void OnAim(InputAction.CallbackContext context)
-        {
-            // Обработка прицеливания из лука будет добавлена позже.
-        }
     }
 }

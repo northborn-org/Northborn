@@ -16,8 +16,6 @@ namespace TheNorth.Items
         //[SerializeField] private Animator animator;
         [SerializeField] private AudioSource audioSource;
 
-        [SerializeField] private Transform _arrowSpawnPoint;
-
         public static readonly int IdleAnimation = Animator.StringToHash("Idle");
         public static readonly int AttackAnimation = Animator.StringToHash("Attack");
 
@@ -41,7 +39,7 @@ namespace TheNorth.Items
         public bool HasWeapon => _weaponData != null;
         public bool IsAllowsAttack => _isAllowsAttack;
 
-        public bool Hit(Vector3 origin, Vector3 direction, out RaycastHit hitInfo, float? projectileSpeed = null)
+        public bool Hit(Vector3 origin, Vector3 direction, out RaycastHit hitInfo)
         {
             hitInfo = default;
 
@@ -62,8 +60,7 @@ namespace TheNorth.Items
             // Если у тебя их пока нет, просто закомментируй блок с луком до добавления в ScriptableObject.
             if (_weaponData.IsRanged)
             {
-                //actionSuccessful = ShootArrow(origin, direction); было
-                actionSuccessful = ShootArrow(origin, direction, projectileSpeed);
+                actionSuccessful = ShootArrow(origin, direction);
             }
             else
             {
@@ -78,7 +75,7 @@ namespace TheNorth.Items
         }
 
         // Логика стрельбы из лука
-        private bool ShootArrow(Vector3 origin, Vector3 direction, float? projectileSpeed)
+        private bool ShootArrow(Vector3 origin, Vector3 direction)
         {
             var rangedData = _weaponData as RangedData; 
             if (rangedData == null || rangedData.ProjectilePrefab == null)
@@ -86,29 +83,16 @@ namespace TheNorth.Items
                 Debug.LogWarning("У дальнобойного оружия не назначен ProjectilePrefab!");
                 return false;
             }
-            // Позиция появления стрелы
-            Vector3 spawnPosition = _arrowSpawnPoint != null
-                ? _arrowSpawnPoint.position
-                : origin;
 
-            // Направление прицеливания пока оставляем от глаз
-            direction = direction.normalized;
-
-            // Создаем стрелу и поворачиваем ее по направлению выстрела| поменяла 2 параметр(было origin)
-            var arrow = Instantiate(rangedData.ProjectilePrefab, spawnPosition, Quaternion.LookRotation(direction));
+            // Создаем стрелу и поворачиваем ее по направлению выстрела
+            var arrow = Instantiate(rangedData.ProjectilePrefab, origin, Quaternion.LookRotation(direction));
 
             // Толкаем стрелу (предполагаем, что на ней висит Rigidbody)
             if (arrow.TryGetComponent<Rigidbody>(out var rb))
             {
                 // Если нужна баллистика, используй ForceMode.Impulse. 
                 // Если стрела летит строго прямо, можно задавать rb.velocity.
-                //rb.linearVelocity = direction * rangedData.ProjectileForce; было
-
-                // Если скорость передана контроллером лука, используем её.
-                // Иначе берём стандартное значение из RangedData.
-                float speed = projectileSpeed ?? rangedData.ProjectileForce;
-
-                rb.linearVelocity = direction * Mathf.Max(0f, speed);
+                rb.linearVelocity = direction * rangedData.ProjectileForce;
             }
             else
             {

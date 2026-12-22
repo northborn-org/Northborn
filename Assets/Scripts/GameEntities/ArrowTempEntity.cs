@@ -33,7 +33,7 @@ namespace TheNorth.GameEntities
                     _rigidbody.angularVelocity = Vector3.zero;
                     transform.SetParent(collision.transform);
 
-                    entity.TakeDamage(PlayerEntity.Instance, 10);
+                    entity.TakeDamage(PlayerEntity.Instance, 10, DamageType.Projectile);
                     Debug.Log($"Arrow hit: {entity.name}");
                 }
             }
