@@ -247,7 +247,7 @@ RectTransform:
   m_Father: {fileID: 597845756}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: -10, y: 6}
   m_SizeDelta: {x: 20, y: -12}
   m_Pivot: {x: 0, y: 0}
@@ -447,7 +447,7 @@ MonoBehaviour:
     m_FontStyle: 2
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 43
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -734,7 +734,7 @@ MonoBehaviour:
     m_FontStyle: 2
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 43
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -1747,7 +1747,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 187
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2040,7 +2040,7 @@ RectTransform:
   m_Father: {fileID: 1271513046}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: -10, y: 6}
   m_SizeDelta: {x: 20, y: -12}
   m_Pivot: {x: 0, y: 0}
@@ -2236,7 +2236,7 @@ MonoBehaviour:
     m_FontStyle: 2
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 43
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2315,7 +2315,7 @@ MonoBehaviour:
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 62
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -2543,7 +2543,7 @@ MonoBehaviour:
     m_FontStyle: 2
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 43
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -3466,7 +3466,7 @@ RectTransform:
   m_Father: {fileID: 1616755497}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: -10, y: 6}
   m_SizeDelta: {x: 20, y: -12}
   m_Pivot: {x: 0, y: 0}
@@ -4100,6 +4100,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TheNorth.UI.NorthbornMainMenu
   newGameScene: {fileID: 102900000, guid: f7d15edf9a181db4aa1754b5c8d64adb, type: 3}
+  builtScenePath: 
   audioSettings: {fileID: 1742966378}
   musicSource: {fileID: 9183025491300481002}
   ambiencePreview: {fileID: 9183025491300481005}
@@ -4117,7 +4118,7 @@ MonoBehaviour:
   newGameButton: {fileID: 566481410}
   settingsButton: {fileID: 335081645}
   illustration: {fileID: 1571430936}
-  backgroundPeriod: 32
+  backgroundPeriod: 12
   loadFadeSeconds: 0.65
 --- !u!114 &1742966380
 MonoBehaviour:
@@ -4481,7 +4482,7 @@ MonoBehaviour:
     m_FontStyle: 2
     m_BestFit: 0
     m_MinSize: 10
-    m_MaxSize: 40
+    m_MaxSize: 43
     m_Alignment: 3
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -4738,7 +4739,7 @@ RectTransform:
   m_Father: {fileID: 1289790189}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: -10, y: 6}
   m_SizeDelta: {x: 20, y: -12}
   m_Pivot: {x: 0, y: 0}
