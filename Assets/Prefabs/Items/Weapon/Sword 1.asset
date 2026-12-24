@@ -19,8 +19,8 @@ MonoBehaviour:
     \u0438\u0437\u044F\u0449\u0435\u0441\u0442\u0432"
   _rarity: 0
   _interactions: 6
-  _icon: {fileID: 0}
-  _model: {fileID: 919132149155446097, guid: 3cda2ff581331324f93910d77efe65db, type: 3}
+  _icon: {fileID: 21300000, guid: 1ded62f62b33fe74982f221665018aee, type: 3}
+  _model: {fileID: 3127931652880092436, guid: ab5414b247108e94ca74cdb7bbd3be9a, type: 3}
   _itemObjectPrefab: {fileID: 1146287424606384600, guid: 550092106e4d140419c6f08c44030a3b, type: 3}
   _damage: 5
   _delay: 1
@@ -32,5 +32,6 @@ MonoBehaviour:
   _hitEffect: {fileID: 3805827236378106100, guid: 33440f2a7e5b7484394bcd8334311852, type: 3}
   _hit: {fileID: 0}
   _swing: {fileID: 0}
+  _isRanged: 0
   _coneAngle: 60
   _additionalRays: 16

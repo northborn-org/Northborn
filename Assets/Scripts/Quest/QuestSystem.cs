@@ -13,16 +13,10 @@ namespace TheNorth.Quest
         public Action<Quest> QuestAdded;
         public Action<Quest> QuestCompleted;
 
-        private QuestRunner InstantiateInternal(string name)
+        private void Awake()
         {
-            var questPrefab = Resources.Load<QuestRunner>($"Runners/{name}");
-            var questRunner = Instantiate(questPrefab);
-
-            questRunner.Quest.QuestCompleted += QuestCompleted;
-            _quests.Add(name, questRunner.Quest);
-            QuestAdded?.Invoke(questRunner.Quest);
-
-            return questRunner;
+            Instance = this;
+            _quests = new Dictionary<string, Quest>();
         }
 
         public static QuestRunner Instantiate(string name)
@@ -32,34 +26,70 @@ namespace TheNorth.Quest
                 Debug.LogError("QuestSystem instance is not initialized.");
                 return null;
             }
-            if (Instance._quests.ContainsKey(name))
+
+            if (Instance._quests.TryGetValue(name, out var existing))
             {
-                Debug.LogWarning($"Quest '{name}' already exists.");
-                return null;
+                if (existing != null && existing.IsActive)
+                {
+                    Debug.LogWarning($"Quest '{name}' already exists.");
+                    return null;
+                }
+
+                // Квест уже завершён — разрешаем запустить заново (ретрай, повторное прохождение).
+                Instance._quests.Remove(name);
             }
+
             return Instance.InstantiateInternal(name);
         }
 
-        private void Awake()
+        private QuestRunner InstantiateInternal(string name)
         {
-            // TODO: Zenject
-            Instance = this;
+            var questPrefab = Resources.Load<QuestRunner>($"Runners/{name}");
+            if (questPrefab == null)
+            {
+                Debug.LogError($"QuestRunner 'Resources/Runners/{name}' не найден.");
+                return null;
+            }
 
-            _quests = new Dictionary<string, Quest>();
-        }
+            var questRunner = Instantiate(questPrefab);
+            var quest = questRunner.Quest;
 
-        public Quest Find(string name)
-        {
-            _quests.TryGetValue(name, out var result); 
-            return result;
+            if (quest == null)
+            {
+                Debug.LogError($"У раннера '{name}' не назначен Quest.");
+                Destroy(questRunner.gameObject);
+                return null;
+            }
+
+            quest.QuestCompleted += OnQuestCompleted;
+            _quests[name] = quest;
+            QuestAdded?.Invoke(quest);
+
+            return questRunner;
         }
 
         private void OnQuestCompleted(Quest quest)
         {
             QuestCompleted?.Invoke(quest);
 
-            QuestCompleted -= OnQuestCompleted;
-            _quests.Remove(quest.name);
+            string keyToRemove = null;
+            foreach (var pair in _quests)
+            {
+                if (pair.Value == quest)
+                {
+                    keyToRemove = pair.Key;
+                    break;
+                }
+            }
+
+            if (keyToRemove != null)
+                _quests.Remove(keyToRemove);
+        }
+
+        public Quest Find(string name)
+        {
+            _quests.TryGetValue(name, out var result);
+            return result;
         }
     }
 }

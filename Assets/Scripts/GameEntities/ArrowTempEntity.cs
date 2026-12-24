@@ -1,4 +1,5 @@
 using System.Collections;
+using TheNorth.Quest;
 using UnityEngine;
 
 namespace TheNorth.GameEntities
@@ -20,22 +21,31 @@ namespace TheNorth.GameEntities
 
         private void OnCollisionEnter(Collision collision)
         {
-            if (!_isHit)
+            if (_isHit) return;
+
+            if (collision.transform == PlayerEntity.Instance.transform)
+                return;
+
+            Vector3 contactPoint = collision.contactCount > 0
+                ? collision.GetContact(0).point
+                : transform.position;
+
+            var board = collision.collider.GetComponentInParent<TargetBoard>();
+            if (board != null)
             {
-                if (collision.transform == PlayerEntity.Instance.transform)
-                    return;
+                _isHit = true;
+                FreezeArrow(collision.transform);
+                board.Hit(contactPoint);
+                return;                      // урон мишени не наносим — она не умирает
+            }
 
-                if (collision.collider.TryGetComponent(out GameEntity entity))
-                {
-                    _isHit = true;
-                    _rigidbody.isKinematic = true;
-                    _rigidbody.linearVelocity = Vector3.zero;
-                    _rigidbody.angularVelocity = Vector3.zero;
-                    transform.SetParent(collision.transform);
+            if (collision.collider.TryGetComponent(out GameEntity entity))
+            {
+                _isHit = true;
+                FreezeArrow(collision.transform);
 
-                    entity.TakeDamage(PlayerEntity.Instance, 10, DamageType.Projectile);
-                    Debug.Log($"Arrow hit: {entity.name}");
-                }
+                entity.TakeDamage(PlayerEntity.Instance, 10, DamageType.Projectile);
+                Debug.Log($"Arrow hit: {entity.name}");
             }
         }
 
@@ -43,6 +53,14 @@ namespace TheNorth.GameEntities
         {
             yield return _wait;
             Destroy(gameObject);
+        }
+
+        private void FreezeArrow(Transform parent)
+        {
+            _rigidbody.linearVelocity = Vector3.zero;
+            _rigidbody.angularVelocity = Vector3.zero;
+            _rigidbody.isKinematic = true;
+            transform.SetParent(parent);
         }
     }
 }

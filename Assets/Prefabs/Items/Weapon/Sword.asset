@@ -17,7 +17,7 @@ MonoBehaviour:
   _description: Common Sword
   _rarity: 0
   _interactions: 6
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 1ded62f62b33fe74982f221665018aee, type: 3}
   _model: {fileID: 919132149155446097, guid: 9b9939530ecaf354e9bfca1f824c48e9, type: 3}
   _itemObjectPrefab: {fileID: 7004734136822316675, guid: 434779c710d313b40b1b51182c0104a2, type: 3}
   _damage: 5
@@ -30,3 +30,6 @@ MonoBehaviour:
   _hitEffect: {fileID: 3805827236378106100, guid: 33440f2a7e5b7484394bcd8334311852, type: 3}
   _hit: {fileID: 0}
   _swing: {fileID: 0}
+  _isRanged: 0
+  _coneAngle: 60
+  _additionalRays: 16

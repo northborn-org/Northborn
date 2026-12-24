@@ -7,11 +7,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Nordic Village Tower
-    second: {fileID: 2100000, guid: cb0114bbe3d84dc468a4da2bda62ea5d, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: castle
     second: {fileID: 2100000, guid: 39e4089a8006cb54f81a7dd811b307ae, type: 2}
   - first:
@@ -124,7 +119,7 @@ ModelImporter:
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
   referencedClips: []
-  importAnimation: 0
+  importAnimation: 1
   humanDescription:
     serializedVersion: 3
     human: []

@@ -19,16 +19,28 @@ namespace TheNorth.GameEntities
         [HorizontalLine(color: EColor.Gray)]
         [Header("Проверки")]
         [SerializeField, Label("Неуязвимость: ")] protected bool _isInvincible;
+        /// <summary>Нижняя граница HP: 0 — обычное поведение, 1 — боец не может умереть (тренировка).</summary>
+        public int MinHealth { get; set; }
         [SerializeField, Label("Получил урон? ")] private bool _isLogTakeDamage = false;
+
+        [HorizontalLine(color: EColor.Gray)]
+        [Header("Выносливость")]
+        [SerializeField, Required] protected StaminaSystem _staminaSystem;
 
         public event Action<GameEntity, int> Damaged;
         public event Action Died;
+        public event Func<GameEntity, int, bool> DamageBlockRequested;
 
         public int MaxHealth => _maxHealth;
         public int Health => _health;
         public float Resistance => _resistance;
-        public float HealthValue => (float)_health / _maxHealth;
-        public bool IsInvincible => _isInvincible;
+        public StaminaSystem StaminaSystem => _staminaSystem;
+
+        protected virtual void Awake()
+        {
+            if (_staminaSystem == null)
+                _staminaSystem = GetComponent<StaminaSystem>();
+        }
 
         public void TakeDamage(
             GameEntity inflictor,
@@ -65,7 +77,13 @@ namespace TheNorth.GameEntities
             if (damage <= 0)
                 return;
 
+            if (DamageBlockRequested?.Invoke(inflictor, damage) == true)
+                return;
+
             _health -= damage;
+
+            if (MinHealth > 0 && _health < MinHealth)
+                _health = MinHealth;
 
             Damaged?.Invoke(inflictor, damage);
 
@@ -75,13 +93,14 @@ namespace TheNorth.GameEntities
             if (_health <= 0)
                 Die();
         }
-
+        public float HealthValue => (float)_health / _maxHealth;
         public void Die()
         {
             Died?.Invoke();
 
             Damaged = null;
             Died = null;
+            DamageBlockRequested = null;
 
             Destroy(gameObject);
         }
@@ -105,6 +124,11 @@ namespace TheNorth.GameEntities
         public void UpdateResistance(float resistance)
         {
             _resistance += resistance;
+        }
+
+        public void RestoreHealth()
+        {
+            _health = _maxHealth;
         }
     }
 }

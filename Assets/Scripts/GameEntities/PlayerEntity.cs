@@ -1,8 +1,8 @@
 ﻿using NaughtyAttributes;
-using System.Collections;
 using TheNorth.Dialogue;
 using UnityEngine;
 using Zenject;
+using Yarn.Unity;
 
 namespace TheNorth.GameEntities
 {
@@ -11,18 +11,231 @@ namespace TheNorth.GameEntities
         [HorizontalLine(color: EColor.Green)]
         [Header("PlayerEntity Settings")]
 
-        [SerializeField, Range(0f, 3f)] private float parryDuration = 0.25f;
-        [SerializeField] private bool _isBlocking;
-        [SerializeField] private StaminaSystem _stamina;
+        [SerializeField]
+        private bool _isBlocking;
+
+        [Header("Bow Settings")]
+
+        [SerializeField]
+        private BowController bowController;
+
+        [SerializeField]
+        private StaminaSystem _stamina;
+
+        [Header("Ближний бой")]
+
+        [SerializeField]
+        private MeleeAttackController _meleeController;
 
         [Inject] readonly InputActions _input;
         [Inject] readonly GameFlowManager _gameFlowManager;
 
         public static PlayerEntity Instance { get; private set; }
+
         public static DialogueSpeaker Speaker { get; set; }
 
+        private DialogueRunner _dialogueRunner;
+
+        private bool _dialogueActive;
+
         public bool IsBlocking => _isBlocking;
-        private Coroutine _parryCoroutine;
+
+
+        public bool IsAttacking =>
+            _meleeController != null &&
+            _meleeController.IsAttacking;
+
+        public bool CanStartMeleeAttack =>
+            !_dialogueActive &&
+            _gameFlowManager != null &&
+            !_gameFlowManager.IsPaused &&
+            !IsAttacking &&
+            !IsBlocking &&
+            !Input.GetMouseButton(1) &&
+            _isArmed &&
+            Weapon != null &&
+            Weapon.HasWeapon &&
+            !Weapon.WeaponData.IsRanged &&
+            _stamina != null &&
+            !_stamina.IsExhausted;
+
+        protected override void Awake()
+        {
+            base.Awake();
+
+            Instance = this;
+
+            _stamina = GetComponent<StaminaSystem>();
+
+            _meleeController =
+                GetComponent<MeleeAttackController>();
+
+            if (_stamina == null)
+            {
+                Debug.LogError(
+                    "На объекте игрока отсутствует StaminaSystem!",
+                    this);
+            }
+
+            if (_meleeController == null)
+            {
+                Debug.LogError(
+                    "На объекте игрока отсутствует MeleeAttackController!",
+                    this);
+            }
+        }
+
+        private void Start()
+        {
+            _dialogueRunner =
+                FindFirstObjectByType<DialogueRunner>();
+
+            if (_dialogueRunner == null)
+                return;
+
+            _dialogueRunner.onDialogueStart.AddListener(
+                OnDialogueStarted);
+
+            _dialogueRunner.onDialogueComplete.AddListener(
+                OnDialogueCompleted);
+
+            _dialogueActive =
+                _dialogueRunner.IsDialogueRunning;
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this)
+                Instance = null;
+
+            if (_dialogueRunner == null)
+                return;
+
+            _dialogueRunner.onDialogueStart.RemoveListener(
+                OnDialogueStarted);
+
+            _dialogueRunner.onDialogueComplete.RemoveListener(
+                OnDialogueCompleted);
+        }
+
+        private void Update()
+        {
+            if (_dialogueActive)
+                return;
+
+            if (_gameFlowManager.IsPaused)
+                return;
+
+            if (IsAttacking)
+            {
+                ResetDefense();
+                return;
+            }
+
+            if (bowController != null)
+            {
+                bool isAimHeld =
+                    _input.Player.Aim.IsPressed();
+
+                bowController.UpdateMovementRestrictions(
+                    isAimHeld);
+            }
+
+            if (bowController != null &&
+                bowController.IsBowEquipped)
+            {
+                ResetDefense();
+
+                HandleBow();
+
+                return;
+            }
+
+            if (_input.Player.Attack.IsPressed())
+            {
+                if (!_isArmed)
+                {
+                    ArmWeapon(true);
+                }
+                else if (Weapon != null &&
+                         Weapon.HasWeapon &&
+                         Weapon.WeaponData.IsRanged)
+                {
+                    TryAttack();
+                }
+            }
+
+            HandleDefense();
+
+            UpdateStaminaBlockingState();
+        }
+
+        private void HandleBow()
+        {
+            bowController.UpdateRecovery(Time.deltaTime);
+
+            if (_input.Player.Aim.IsPressed())
+            {
+                if (!bowController.IsDrawing &&
+                    !bowController.IsRecovering &&
+                    _isArmed)
+                {
+                    bowController.StartDraw();
+                }
+
+                bowController.UpdateDraw();
+            }
+            else
+            {
+                bowController.CancelDraw();
+            }
+
+            if (_input.Player.Attack.WasPressedThisFrame() &&
+                bowController.CanShoot &&
+                _weapon.IsAllowsAttack &&
+                bowController.HasArrows(Inventory))
+            {
+                float arrowSpeed =
+                    bowController.CurrentArrowSpeed;
+
+                if (TryAttack(arrowSpeed))
+                {
+                    bowController.ConsumeArrow(Inventory);
+                    bowController.FinishShot();
+                }
+            }
+        }
+
+        private void HandleDefense()
+        {
+            if (IsAttacking ||
+                Weapon == null ||
+                !Weapon.HasWeapon ||
+                Weapon.WeaponData.IsRanged ||
+                _stamina == null ||
+                _stamina.IsExhausted)
+            {
+                ResetDefense();
+                return;
+            }
+
+            if (Input.GetMouseButtonDown(1) && !_isArmed)
+            {
+                ArmWeapon(true);
+            }
+
+            _isBlocking =
+                Input.GetMouseButton(1) &&
+                _isArmed;
+        }
+
+        private void ResetDefense()
+        {
+            _isBlocking = false;
+
+            if (_stamina != null)
+                _stamina.SetBlocking(false);
+        }
 
         public bool IsAttackInFront(Transform attacker)
         {
@@ -35,6 +248,7 @@ namespace TheNorth.GameEntities
             directionToAttacker.y = 0f;
 
             Vector3 forward = transform.forward;
+
             forward.y = 0f;
 
             if (directionToAttacker.sqrMagnitude < 0.001f ||
@@ -43,8 +257,7 @@ namespace TheNorth.GameEntities
 
             float angle = Vector3.Angle(
                 forward.normalized,
-                directionToAttacker.normalized
-            );
+                directionToAttacker.normalized);
 
             return angle <= 60f;
         }
@@ -53,21 +266,25 @@ namespace TheNorth.GameEntities
         {
             if (_stamina == null)
             {
-                Debug.LogError("StaminaSystem не назначен!", this);
+                Debug.LogError(
+                    "StaminaSystem не назначен!",
+                    this);
+
                 return false;
             }
 
+            if (IsAttacking || !_isBlocking)
+                return false;
+
             if (!_stamina.TrySpendBlockStamina())
             {
-                _isBlocking = false;
-                _stamina.SetBlocking(false);
+                ResetDefense();
                 return false;
             }
 
             if (_stamina.IsExhausted)
             {
-                _isBlocking = false;
-                _stamina.SetBlocking(false);
+                ResetDefense();
             }
 
             return true;
@@ -78,92 +295,25 @@ namespace TheNorth.GameEntities
             if (_stamina == null)
                 return;
 
-            if (_stamina.IsExhausted)
+            if (_stamina.IsExhausted ||
+                IsAttacking)
+            {
                 _isBlocking = false;
+            }
 
             _stamina.SetBlocking(_isBlocking);
         }
 
-        private void Awake()
+        private void OnDialogueStarted()
         {
-            Instance = this;
+            _dialogueActive = true;
 
-            _stamina = GetComponent<StaminaSystem>();
-
-            if (_stamina == null)
-            {
-                Debug.LogError(
-                    "На объекте игрока отсутствует StaminaSystem!",
-                    this
-                );
-            }
+            ResetDefense();
         }
 
-        private void Update()
+        private void OnDialogueCompleted()
         {
-            if (_gameFlowManager.IsPaused)
-                return;
-
-            if (_input.Player.Attack.IsPressed())
-            {
-                if (_isArmed)
-                    TryAttack();
-                else
-                    ArmWeapon(true);
-            }
-
-            if (Input.GetMouseButtonDown(1))
-            {
-                if (_isArmed)
-                {
-                    if (_parryCoroutine == null)
-                        _parryCoroutine =
-                            StartCoroutine(ParryCoroutine());
-                }
-                else
-                {
-                    ArmWeapon(true);
-                }
-            }
-
-            if (Input.GetMouseButton(1) && _isArmed)
-            {
-                // После окончания окна парирования включается блок.
-                if (_parryCoroutine == null && !_isInvincible)
-                    _isBlocking = true;
-            }
-
-            if (Input.GetMouseButtonUp(1))
-            {
-                _isBlocking = false;
-
-                if (_parryCoroutine != null)
-                {
-                    StopCoroutine(_parryCoroutine);
-                    _parryCoroutine = null;
-                    _isInvincible = false;
-                }
-            }
-
-            // Синхронизируем состояние блока с выносливостью.
-            UpdateStaminaBlockingState();
-        }
-
-        private IEnumerator ParryCoroutine()
-        {
-            _isInvincible = true;
-
-            yield return new WaitForSeconds(parryDuration);
-
-            _isInvincible = false;
-            _parryCoroutine = null;
-
-            // Если ПКМ всё ещё зажата, включаем обычный блок.
-            if (Input.GetMouseButton(1) && _isArmed)
-                _isBlocking = true;
-
-            // Обновляем состояние выносливости после парирования.
-            UpdateStaminaBlockingState();
+            _dialogueActive = false;
         }
     }
 }

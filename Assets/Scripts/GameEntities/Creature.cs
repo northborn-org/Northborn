@@ -106,6 +106,45 @@ namespace TheNorth.GameEntities
 
             return true;
         }
+
+        // Новый вариант для выстрела с заданной скоростью.
+        public bool TryAttack(float projectileSpeed)
+        {
+            return TryAttackInternal(_eyes, projectileSpeed);
+        }
+
+        // Общая логика выполнения атаки.
+        private bool TryAttackInternal(Transform attackSource, float? projectileSpeed)
+        {
+            if (!_weapon.HasWeapon)
+                return false;
+
+            if (!_weapon.IsAllowsAttack)
+                return false;
+
+            bool isHit = _weapon.Hit(
+                attackSource.position,
+                attackSource.forward,
+                out RaycastHit hitInfo,
+                projectileSpeed
+            );
+
+            if (isHit)
+            {
+                bool isHittedGameEntity =
+                    hitInfo.collider.TryGetComponent(out GameEntity hittedEntity);
+
+                if (isHittedGameEntity)
+                    hittedEntity.TakeDamage(this, _weapon.WeaponData.Damage);
+
+                if (_isLogTryAttack)
+                    LogTryAttack(hitInfo.collider.gameObject);
+            }
+
+            Attacked?.Invoke();
+
+            return true;
+        }
         public void ArmWeapon(bool isArmed)
         {
             _isArmed = isArmed;
@@ -130,7 +169,10 @@ namespace TheNorth.GameEntities
                 Destroy(_instantiatedWeapon);
 
             _weapon.WeaponData = _inventory.Equipment.PrimaryWeaponSlot;
-            _instantiatedWeapon = _weapon.WeaponData != null ? Instantiate(_weapon.WeaponData.Model, _weaponPivot) : null;
+            //было(добавила проверку наличия модели - если ее нет, не создается модель)
+            //_instantiatedWeapon = _weapon.WeaponData != null ? Instantiate(_weapon.WeaponData.Model, _weaponPivot) : null;
+            _instantiatedWeapon = _weapon.WeaponData != null && _weapon.WeaponData.Model != null
+                ? Instantiate(_weapon.WeaponData.Model, _weaponPivot): null;
         }
     }
 }
