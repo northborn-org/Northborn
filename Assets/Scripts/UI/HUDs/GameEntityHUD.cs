@@ -156,6 +156,9 @@ namespace TheNorth.UI
 
         void OnItemAdded(InventoryItem item)
         {
+            if (item.ItemData.HideFromHotbar)
+                return;
+
             var slot = _slots.FirstOrDefault(
                 slot => !slot.ItemData);
 

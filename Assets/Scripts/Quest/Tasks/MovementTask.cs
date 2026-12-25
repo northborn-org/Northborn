@@ -187,7 +187,7 @@ namespace TheNorth.Quest.Tasks
 
         private bool IsGuideReady()
         {
-            return _walker == null || _walker.HasArrived;
+            return _walker == null || !_walker.IsWalking;
         }
 
         private bool IsPlayerNearGuide()

@@ -37,7 +37,7 @@ title: Movement_Intro
 
 title: Movement_Win
 ---
-РЕЙВНИР: – Хорош, не разучился ходить. Держи лук.
+РЕЙВНИР: – Хорош, не разучился ходить. Держи лук и стрелы.
 <<camera Reivnir>>
 <<camera_reset>>
 <<stage_result win>>

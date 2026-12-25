@@ -323,10 +323,11 @@ namespace Yarn.Unity
                 }
             }
 
-            if (useFadeEffect && canvasGroup != null)
+            if (canvasGroup != null)
             {
-                // fade up the UI now
-                await Effects.FadeAlphaAsync(canvasGroup, 0, 1, fadeUpDuration, cancellationToken.HurryUpToken);
+                // Options must stay usable even if gameplay time is paused.
+                await Effects.FadeAlphaAsync(canvasGroup, 0, 1, useFadeEffect ? fadeUpDuration : 0,
+                    cancellationToken.HurryUpToken, useUnscaledTime: true);
             }
 
             // allow interactivity and wait for an option to be selected
@@ -350,7 +351,7 @@ namespace Yarn.Unity
             if (useFadeEffect && canvasGroup != null)
             {
                 // fade down
-                await Effects.FadeAlphaAsync(canvasGroup, 1, 0, fadeDownDuration, cancellationToken.HurryUpToken);
+                await Effects.FadeAlphaAsync(canvasGroup, 1, 0, fadeDownDuration, cancellationToken.HurryUpToken, useUnscaledTime: true);
             }
 
             // disabling ALL the options views now

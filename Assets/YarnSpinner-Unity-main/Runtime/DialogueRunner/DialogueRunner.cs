@@ -922,12 +922,11 @@ namespace Yarn.Unity
                 try
                 {
                     var result = await view.RunOptionsAsync(localisedOptions, metaToken);
-                    if (result != null)
+                    if (result != null && selectedOption == null)
                     {
-                        // We no longer need the other views, so tell them to stop
-                        // by cancelling the option selection.
-                        currentOptionsCancellationSource.Cancel();
                         selectedOption = result;
+                        // Store the choice before cancellation invokes the other views.
+                        currentOptionsCancellationSource.Cancel();
                     }
                 }
                 catch (System.OperationCanceledException)
@@ -977,7 +976,8 @@ namespace Yarn.Unity
                 {
                     // None of our option views returned an option, and our dialogue wasn't cancelled, and we've said we don't want to do fallthrough.
                     // That's not allowed, because we don't know what to do next!
-                    Debug.LogError($"All presenters have returned from {nameof(DialoguePresenterBase.RunOptionsAsync)} but none returned an option, and fallthrough is disabled. This is not allowed.");
+                    Debug.LogError($"All presenters have returned from {nameof(DialoguePresenterBase.RunOptionsAsync)} but none returned an option, and fallthrough is disabled. Stopping dialogue.");
+                    CancelDialogue();
                     return;
                 }
             }

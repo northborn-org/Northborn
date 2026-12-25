@@ -32,6 +32,7 @@ namespace TheNorth
 
             bool isGrounded = controller.IsGrounded;
 
+            animator.SetBool("isRunning", isRunning);
             animator.SetBool("isCrouching", isCrouching);
 
             float targetSpeed = 0f;
@@ -45,25 +46,25 @@ namespace TheNorth
                     targetSpeed = walkSpeed;
             }
 
-            // Плавное изменение скорости
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             currentSpeed = Mathf.Lerp(currentSpeed, targetSpeed, Time.deltaTime * smooth);
 
-            // Передаём скорость в аниматор
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             animator.SetFloat("moveX", inputX * currentSpeed);
             animator.SetFloat("moveY", inputY * currentSpeed);
 
 
-            // Блок (ПКМ - зажатие)
+            // пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ - пїЅпїЅпїЅпїЅпїЅпїЅпїЅ)
             animator.SetBool("Block", isBlocking);
 
-            // Атака (ЛКМ)
+            // пїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅ)
             if (Input.GetMouseButtonDown(0) && !isBlocking)
             {
                 animator.SetTrigger("Attack");
                 isAttacking = true;
             }
 
-            // отключение дви
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ
             //if (isBlocking)
             //{
             //    currentSpeed = 0;
@@ -71,21 +72,21 @@ namespace TheNorth
             //    animator.SetFloat("moveY", 0);
             //}
 
-            // Прыжок начинается
+            // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             if (wasGrounded && !isGrounded)
             {
                 animator.SetTrigger("Takeoff");
-                inAirTriggered = false; // ещё не включали InAir
+                inAirTriggered = false; // пїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ InAir
             }
 
-            // В воздухе
+            // пїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             if (!isGrounded && !inAirTriggered)
             {
                 animator.SetTrigger("InAir");
-                inAirTriggered = true; // больше не триггерим InAir до приземления
+                inAirTriggered = true; // пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ InAir пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             }
 
-            // Приземление
+            // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ
             if (!wasGrounded && isGrounded)
             {
                 animator.SetTrigger("Landing");

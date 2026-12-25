@@ -34,6 +34,9 @@ namespace TheNorth.Items
         [SerializeField] protected GameObject _model;
         [SerializeField] protected GameObject _itemObjectPrefab;
 
+        [SerializeField] private bool _hideFromHotbar;
+
+        public bool HideFromHotbar => _hideFromHotbar;
         public string IdName => _idName;
         public string Name => _name;
         public string Description => _description;

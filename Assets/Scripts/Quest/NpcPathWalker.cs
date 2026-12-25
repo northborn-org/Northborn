@@ -99,7 +99,8 @@ namespace TheNorth.Quest
             HasArrived = false;
 
             _agent.isStopped = false;
-            _agent.SetDestination(_waypoints[0].position);
+            if (!TrySetWaypoint())
+                return;
 
             Debug.Log(
                 $"[Walker] {name}: пошёл по {_waypoints.Length} точкам",
@@ -126,19 +127,31 @@ namespace TheNorth.Quest
         private void Update()
         {
             if (_agent == null || !_agent.isActiveAndEnabled)
+            {
+                if (_walking)
+                    Stop();
                 return;
+            }
 
             SetAnimatorSpeed(_agent.velocity.magnitude);
 
             if (_walking)
             {
                 if (!_agent.isOnNavMesh)
+                {
+                    Stop();
                     return;
+                }
 
                 RotateTowardsMovement();
 
                 if (_agent.pathPending)
                     return;
+                if (_agent.pathStatus == NavMeshPathStatus.PathInvalid)
+                {
+                    Stop();
+                    return;
+                }
 
                 if (_agent.remainingDistance >
                     Mathf.Max(_agent.stoppingDistance, _arriveDistance))
@@ -152,7 +165,7 @@ namespace TheNorth.Quest
                     return;
                 }
 
-                _agent.SetDestination(_waypoints[_index].position);
+                TrySetWaypoint();
                 return;
             }
 
@@ -166,6 +179,17 @@ namespace TheNorth.Quest
                     FacePlayer();
                 }
             }
+        }
+
+        private bool TrySetWaypoint()
+        {
+            var waypoint = _waypoints[_index];
+            if (waypoint != null && _agent.SetDestination(waypoint.position))
+                return true;
+
+            Debug.LogWarning($"NpcPathWalker '{name}': не удалось начать движение к точке {_index}.", this);
+            Stop();
+            return false;
         }
 
         private void RotateTowardsMovement()

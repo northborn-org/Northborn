@@ -1,3 +1,4 @@
+using TheNorth.GameEntities;
 using UnityEngine;
 
 namespace TheNorth
@@ -31,6 +32,13 @@ namespace TheNorth
         [Tooltip("Скорость перехода между обычным положением и прицеливанием.")]
         [SerializeField, Min(0f)] private float aimTransitionSpeed = 8f;
 
+        [Header("Drawn Arrow")]
+        [SerializeField] private GameObject drawnArrowPrefab;
+        [SerializeField] private float drawnArrowForwardOffset = 0.32f;
+        [Tooltip("Local offset in metres. Negative X moves left; negative Y moves down.")]
+        [SerializeField] private Vector2 drawnArrowSideAndHeightOffset;
+
+        private Transform drawnArrow;
         private Vector3 initialBowPosition;
         private Quaternion initialBowRotation;
         private float aimBlend;
@@ -79,6 +87,46 @@ namespace TheNorth
             }
 
             UpdateBowPosition();
+            UpdateDrawnArrow();
+        }
+
+        private void OnDisable()
+        {
+            if (drawnArrow != null)
+                drawnArrow.gameObject.SetActive(false);
+        }
+
+        private void UpdateDrawnArrow()
+        {
+            bool show = stringBone != null && drawnArrowPrefab != null &&
+                        bowController.IsBowEquipped && bowController.IsDrawing &&
+                        bowController.HasArrows(PlayerEntity.Instance?.Inventory);
+            if (!show)
+            {
+                if (drawnArrow != null)
+                    drawnArrow.gameObject.SetActive(false);
+                return;
+            }
+
+            Vector3 forward = -stringBone.parent.TransformDirection(fullDrawOffset);
+            if (forward.sqrMagnitude < 0.000001f)
+                return;
+
+            if (drawnArrow == null)
+            {
+                drawnArrow = Instantiate(drawnArrowPrefab).transform;
+                drawnArrow.name = "Drawn Arrow";
+                drawnArrow.localScale = Vector3.one * 0.2f;
+                drawnArrow.SetParent(transform, true);
+            }
+
+            forward.Normalize();
+            var aimRotation = Quaternion.LookRotation(forward);
+            var offset = new Vector3(drawnArrowSideAndHeightOffset.x,
+                drawnArrowSideAndHeightOffset.y, drawnArrowForwardOffset);
+            var rotation = aimRotation * Quaternion.Euler(-90f, 0f, 0f);
+            drawnArrow.SetPositionAndRotation(stringBone.position + aimRotation * offset, rotation);
+            drawnArrow.gameObject.SetActive(true);
         }
 
         private void UpdateBowPosition()

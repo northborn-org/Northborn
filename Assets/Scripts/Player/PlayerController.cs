@@ -155,6 +155,11 @@ namespace TheNorth
                 _animator.SetBool("isCrouching", IsCrouching);
             }
 
+            if (CanSprint)
+            {
+                _animator.SetBool("isRunning", IsSprinting);
+            }
+
             _speedMultiplier = GetSpeedMultiplier();
 
             if (!IsGrounded &&

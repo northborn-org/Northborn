@@ -102,6 +102,8 @@ MonoBehaviour:
   _hintPrefab: {fileID: 3914716699624741216, guid: 00191dd72e5815b4caf3f91bcad891fc, type: 3}
   _targetGroupId: archery
   _variableName: $bowpoints
+  _roundAmmo: {fileID: 11400000, guid: b7fe28644bea24f4f96972e7a3f748b7, type: 2}
+  _minimumAmmo: 12
   _shots: 3
   _winThreshold: 0
   _roundEndDelay: 1.5
@@ -121,8 +123,8 @@ MonoBehaviour:
   _winNode: Movement_Win
   _failNode: 
   _hintPrefab: {fileID: 3914716699624741216, guid: ab500730138c86b48a6929115ba95311, type: 3}
-  _requireMove: 1
-  _requireSprint: 1
-  _requireJump: 1
+  _requireMove: 0
+  _requireSprint: 0
+  _requireJump: 0
   _guideId: reivnir
   _finishRadius: 3

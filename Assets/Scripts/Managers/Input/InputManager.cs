@@ -9,6 +9,12 @@ namespace TheNorth
         public bool IsCursorLockedAndHidden = true;
 
         [Inject] readonly InputActions _input;
+        private static bool _cursorLockRequested;
+
+        private void Awake()
+        {
+            _cursorLockRequested = IsCursorLockedAndHidden;
+        }
 
         void OnEnable()
         {
@@ -20,10 +26,16 @@ namespace TheNorth
         }
         void OnApplicationFocus(bool hasFocus)
         {
-            ToggleCursorState(IsCursorLockedAndHidden && hasFocus);
+            ApplyCursorState(_cursorLockRequested && hasFocus);
         }
 
         public static void ToggleCursorState(bool isCursorLockedAndHidden)
+        {
+            _cursorLockRequested = isCursorLockedAndHidden;
+            ApplyCursorState(isCursorLockedAndHidden && Application.isFocused);
+        }
+
+        private static void ApplyCursorState(bool isCursorLockedAndHidden)
         {
             Cursor.lockState = isCursorLockedAndHidden ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !isCursorLockedAndHidden;

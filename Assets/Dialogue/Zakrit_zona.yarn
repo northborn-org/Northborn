@@ -1,6 +1,7 @@
 title: Zakritaya_Zona
 ---
 <<set $playerName = "Игрок">>
+<<declare $askedAboutVillages = false>>
 <<set $askedAboutVillages = false>>
 
 // Игрок подходит к столу, Альсварт начинает речь
@@ -66,6 +67,7 @@ title: AfterAlsvart
 
 // Поднявшийся шепот клановцев. Житель 3 подбегает
 Поднимается шепот соклановцев. Житель3 подбегает к гг 
+<<declare $messengerSpoken = false>>
 <<set $messengerSpoken = true>>
 Житель 3: Рыжебородый за стеной рухнул!
 

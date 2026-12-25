@@ -20,7 +20,11 @@ namespace TheNorth.Quest
         private QuestRunner _runner;
         private GameObject _hintInstance;
         private string _pendingNode;
+        private System.Action _pendingStageResult;
         private bool _commandsRegistered;
+
+        private bool IsDialogueBusy => _dialogueRunner != null &&
+            (_dialogueRunner.IsDialogueRunning || !_dialogueRunner.DialogueTask.IsCompleted());
 
         private void Awake()
         {
@@ -51,18 +55,9 @@ namespace TheNorth.Quest
             Debug.Log($"[Tutorial] Awake: quest={_tutorial.name}, runner={(_dialogueRunner != null ? _dialogueRunner.name : "NULL")}", this);
         }
 
-        private void OnEnable()
-        {
-            if (_dialogueRunner == null) return;
-
-            _dialogueRunner.onDialogueComplete.AddListener(OnDialogueComplete);
-        }
-
         private void OnDisable()
         {
             if (_dialogueRunner == null) return;
-
-            _dialogueRunner.onDialogueComplete.RemoveListener(OnDialogueComplete);
 
             DestroyHint();
 
@@ -100,8 +95,22 @@ namespace TheNorth.Quest
 
         private void Update()
         {
-            if (_dialogueRunner != null && _dialogueRunner.IsDialogueRunning) return;
-            if (!string.IsNullOrEmpty(_pendingNode)) return;
+            if (IsDialogueBusy) return;
+            if (_pendingStageResult != null)
+            {
+                var applyResult = _pendingStageResult;
+                _pendingStageResult = null;
+                applyResult();
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_pendingNode))
+            {
+                var node = _pendingNode;
+                _pendingNode = null;
+                Play(node);
+                return;
+            }
 
             _tutorial?.CurrentTask?.Tick(Time.deltaTime);
         }
@@ -174,31 +183,13 @@ namespace TheNorth.Quest
         {
             if (string.IsNullOrEmpty(node)) return;
 
-            if (_dialogueRunner.IsDialogueRunning)
+            if (IsDialogueBusy)
             {
                 _pendingNode = node;
                 return;
             }
 
             _ = _dialogueRunner.StartDialogue(node);
-        }
-
-        private void OnDialogueComplete()
-        {
-            if (string.IsNullOrEmpty(_pendingNode)) return;
-
-            var node = _pendingNode;
-            _pendingNode = null;
-
-            StartCoroutine(StartNextFrame(node));
-        }
-
-        private System.Collections.IEnumerator StartNextFrame(string node)
-        {
-            yield return null;
-
-            if (!_dialogueRunner.IsDialogueRunning)
-                _ = _dialogueRunner.StartDialogue(node);
         }
 
         // ------------------------------------------------------------- команды
@@ -216,10 +207,10 @@ namespace TheNorth.Quest
             switch (result.ToLowerInvariant())
             {
                 case "win":
-                    stage.CompleteTask();
+                    _pendingStageResult = stage.CompleteTask;
                     break;
                 case "retry":
-                    stage.Restart();
+                    _pendingStageResult = stage.Restart;
                     break;
                 default:
                     Debug.LogWarning($"[Tutorial] stage_result: неизвестный результат '{result}'", this);

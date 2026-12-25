@@ -3,7 +3,17 @@ guid: 3cc24d69cf3bfa147a3a69dc9a09e634
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Arrow_Texture
+    second: {fileID: 2100000, guid: da4f6ca23bf6da843982453cb139d051, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Bow_Texture
+    second: {fileID: 2100000, guid: ef08f51904d079f43ae285e413138b6b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

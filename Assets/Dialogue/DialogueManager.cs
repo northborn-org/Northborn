@@ -40,8 +40,6 @@ public class DialogueManager : MonoBehaviour
     }
 
     public void SwitchCamera(string cameraName) {
-        Cursor.lockState = CursorLockMode.None;
-
         if (_active != null) _active.Priority = 0;
         foreach (var camera in _cameras) {
             if (camera.cameraName == cameraName) {
@@ -61,6 +59,7 @@ public class DialogueManager : MonoBehaviour
     }
 
     private void OnDialogueFinished() {
+        ResetCamera();
         playerController.SetMovementEnabled(true);
         playerController.SetJumpEnabled(true);
         playerController.SetCrouchEnabled(true);
@@ -70,7 +69,7 @@ public class DialogueManager : MonoBehaviour
     public void ResetCamera() {
         if (_active != null) {
             _active.Priority = 0;
+            _active = null;
         }
-        Cursor.lockState = CursorLockMode.Locked;
     }
 }

@@ -18,6 +18,7 @@ MonoBehaviour:
     \u0438\u0437 \u043B\u0443\u043A\u0430"
   _rarity: 0
   _interactions: 4
+  _hideFromHotbar: 1
   _icon: {fileID: 0}
   _model: {fileID: 5568060909034091157, guid: 0deaf35b18d193d45a76f2e6bab71507, type: 3}
   _itemObjectPrefab: {fileID: 5568060909034091157, guid: 37300812ea3beb54c896db47a924e47a, type: 3}

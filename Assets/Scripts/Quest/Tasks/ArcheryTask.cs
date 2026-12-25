@@ -19,6 +19,9 @@ namespace TheNorth.Quest.Tasks
         [SerializeField] private int _winThreshold = 17;
         [SerializeField, Min(0f)] private float _roundEndDelay = 1.5f;
 
+        [SerializeField] private ItemData _roundAmmo;
+        [SerializeField, Min(1)] private int _minimumAmmo = 12;
+
         private TrainingTargets _targets;
         private VariableStorageBehaviour _storage;
         private PlayerEntity _player;
@@ -62,6 +65,14 @@ namespace TheNorth.Quest.Tasks
             {
                 Debug.LogError("ArcheryCompetitionTask: PlayerEntity.Instance == null.");
                 return;
+            }
+
+            if (_roundAmmo != null)
+            {
+                var inventory = _player.Inventory;
+                var amount = inventory.TryGetItem(_roundAmmo, out var stack) ? stack.Amount : 0;
+                if (amount < _minimumAmmo)
+                    inventory.AddItem(_roundAmmo, _minimumAmmo - amount);
             }
 
             _dialogueRunner = FindFirstObjectByType<DialogueRunner>();
