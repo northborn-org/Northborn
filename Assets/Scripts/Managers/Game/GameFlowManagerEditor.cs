@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using NaughtyAttributes;
 using TheNorth.Events;
 using UnityEngine;
@@ -79,6 +80,14 @@ namespace TheNorth
         void OnGameFlowTimeScaleChanged(float scale)
         {
             _timeScale = scale;
+        }
+        void OnGamePaused()
+        {
+            _gameFlowManager.PauseGame();
+        }
+        void OnGameResumed()
+        {
+            _gameFlowManager.ResumeGame();
         }
     }
 }

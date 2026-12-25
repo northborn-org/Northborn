@@ -1,60 +1,54 @@
 ﻿using NaughtyAttributes;
-using TheNorth.Events;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
 
-namespace TheNorth
+namespace TheNorth.UI
 {
-    public class PauseMenu : MonoBehaviour
+    public class PauseMenu : Menu, IPauseMenu
     {
+        [Header("Settings")]
         [Scene] public int MainMenuScene = 0;
-        [SerializeField] Canvas _pauseCanvas;
-        [SerializeField, Range(0f, 1f)] float _pauseTimeScale = 0f;
 
         [Inject] readonly InputActions _input;
         [Inject] readonly GameFlowManager _gameFlowManager;
 
-        float _timeScaleBeforePause = 1f;
-        bool _isInPause = false;
-
-        void Start()
-        {
-            _timeScaleBeforePause = _gameFlowManager.TimeScale;
-            PauseGame(false);
-        }
         void Update()
         {
             if (_input.Global.Pause.WasReleasedThisFrame())
-                PauseGame(!_isInPause);
+            {
+                ToggleMenuState(!IsMenuActive);
+            }
         }
 
-        public void PauseGame(bool isPause)
+        public override void ToggleMenuState(bool isActive)
         {
-            _isInPause = isPause;
-            InputManager.SetCursorState(!isPause);
-            _pauseCanvas.gameObject.SetActive(isPause);
-
-            _timeScaleBeforePause = isPause ? _gameFlowManager.TimeScale : _timeScaleBeforePause;
-            _gameFlowManager.TimeScale = isPause ? _pauseTimeScale : _timeScaleBeforePause;
-
-            EventBus.Events.GamePaused?.Invoke();
+            base.ToggleMenuState(isActive);
+            InputManager.ToggleCursorState(!isActive);
+            TogglePauseState(isActive);
         }
-
-        public void Continue_Button()
+        public void TogglePauseState(bool isPause)
         {
-            PauseGame(false);
+            if (isPause)
+                _gameFlowManager.PauseGame();
+            else
+                _gameFlowManager.ResumeGame();
         }
-        public void Settings_Button()
+
+        public void Button_Continue()
+        {
+            ToggleMenuState(false);
+        }
+        public void Button_Settings()
         {
 
         }
-        public void Menu_Button()
+        public void Button_Menu()
         {
             SceneManager.LoadScene(MainMenuScene);
         }
-        public void Exit_Button()
+        public void Button_Exit()
         {
 #if UNITY_EDITOR
             EditorApplication.ExitPlaymode();

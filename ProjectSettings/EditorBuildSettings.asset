@@ -6,11 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/main-develop/MainMenuScene.unity
-    guid: e6d0c55d68e20f44e85349ee20b09c69
+    path: Assets/Scenes/MainMenu.unity
+    guid: a8187a1ded2f72d4a83801330f1853fe
   - enabled: 1
-    path: Assets/Scenes/main-develop/MainScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/Scenes/TrainingScene/TrainingScene.unity
+    guid: f7d15edf9a181db4aa1754b5c8d64adb
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 99f9c9493070a9d4c979a8fec7c5a8d3, type: 2}
     com.unity.input.settings: {fileID: 11400000, guid: bb72e53d09092a94fa515dc8c42eab5e, type: 2}

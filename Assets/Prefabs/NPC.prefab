@@ -12,7 +12,8 @@ GameObject:
   - component: {fileID: 3882537927777066163}
   - component: {fileID: 8073290262162480959}
   - component: {fileID: 2017390895402068231}
-  m_Layer: 0
+  - component: {fileID: 842887679734019355}
+  m_Layer: 6
   m_Name: NPC
   m_TagString: Untagged
   m_Icon: {fileID: 3443629218296621865, guid: 0000000000000000d000000000000000, type: 0}
@@ -32,6 +33,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 3118622724696301482}
+  - {fileID: 8660538079421267804}
   - {fileID: 6686372427223633125}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -94,23 +97,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 255d64634ad413f4aacb09d4d37ea324, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _maxHealth: 0
   _health: 0
   _isInvincible: 0
-  _squad: 0
   _isLogTakeDamage: 0
-  Damaged:
-    m_PersistentCalls:
-      m_Calls: []
-  Died:
-    m_PersistentCalls:
-      m_Calls: []
-  _canAttack: 0
-  _attackSource: {fileID: 0}
-  _weapon: {fileID: 0}
-  _animator: {fileID: 0}
+  _kind: 0
+  _eyes: {fileID: 3118622724696301482}
+  _isArmed: 1
+  _weapon: {fileID: 842887679734019355}
+  _weaponPivot: {fileID: 8660538079421267804}
+  _startInventory:
+    _container: []
+    _equipment:
+      _primary: {fileID: 0}
+      _secondary: {fileID: 0}
+      _helmet: {fileID: 0}
+      _armor: {fileID: 0}
   _isLogTryAttack: 0
-  _agent: {fileID: 0}
+  _inventory:
+    _container: []
+    _equipment:
+      _primary: {fileID: 0}
+      _secondary: {fileID: 0}
+      _helmet: {fileID: 0}
+      _armor: {fileID: 0}
+  _squad: 0
+  _isLogChangeSquad: 0
   _relationship: {fileID: 0}
+--- !u!114 &842887679734019355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2509256807706594280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6592e95dfba6f440a26c65b9c504550, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _weaponData: {fileID: 0}
 --- !u!1 &3703923604573884341
 GameObject:
   m_ObjectHideFlags: 0
@@ -120,7 +146,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6686372427223633125}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -155,7 +181,7 @@ GameObject:
   - component: {fileID: 4084894635640703788}
   - component: {fileID: 6161781298624831813}
   - component: {fileID: 7752653228504828284}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Eyes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -241,7 +267,7 @@ GameObject:
   - component: {fileID: 7448122205447615749}
   - component: {fileID: 5255328201933129711}
   - component: {fileID: 5863246884175472522}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Capsule
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -316,3 +342,65 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8735116359779493715
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3118622724696301482}
+  m_Layer: 6
+  m_Name: Attack Source
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3118622724696301482
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8735116359779493715}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0.0000028461216, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1, z: 0.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5249211900672775329}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9079574779169011467
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8660538079421267804}
+  m_Layer: 6
+  m_Name: Weapon Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8660538079421267804
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9079574779169011467}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.28015354, y: -0.31516317, z: -0.61203086, w: 0.6690325}
+  m_LocalPosition: {x: 0.53, y: 1.164, z: 0.383}
+  m_LocalScale: {x: 0.1, y: 0.1, z: 0.1}
+  m_ConstrainProportionsScale: 1
+  m_Children: []
+  m_Father: {fileID: 5249211900672775329}
+  m_LocalEulerAnglesHint: {x: -49.521, y: -6.971, z: -81.686}

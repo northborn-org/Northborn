@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b292b441f80649b49804092ed3d99c13, type: 3}
+  m_Name: ArmorStandHelmetData
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Items.ArmorData
+  _idName: item_armor_
+  _name: 
+  _description: 
+  _rarity: 0
+  _interactions: 0
+  _icon: {fileID: 0}
+  _model: {fileID: 0}
+  _itemObjectPrefab: {fileID: 0}
+  _protection: 0
+  _impactEffect: {fileID: 0}
+  _impactSound: {fileID: 0}

@@ -8,22 +8,22 @@ namespace TheNorth
         [Header("Mouse Cursor Settings")]
         public bool IsCursorLockedAndHidden = true;
 
-        [Inject] readonly InputActions _inputActions;
+        [Inject] readonly InputActions _input;
 
         void OnEnable()
         {
-            _inputActions.Enable();
+            _input.Enable();
         }
         void OnDisable()
         {
-            _inputActions.Disable();
+            _input.Disable();
         }
         void OnApplicationFocus(bool hasFocus)
         {
-            SetCursorState(IsCursorLockedAndHidden && hasFocus);
+            ToggleCursorState(IsCursorLockedAndHidden && hasFocus);
         }
 
-        public static void SetCursorState(bool isCursorLockedAndHidden)
+        public static void ToggleCursorState(bool isCursorLockedAndHidden)
         {
             Cursor.lockState = isCursorLockedAndHidden ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !isCursorLockedAndHidden;

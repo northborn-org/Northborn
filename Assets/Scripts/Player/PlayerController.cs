@@ -1,44 +1,40 @@
-﻿using NaughtyAttributes;
+using NaughtyAttributes;
+using TheNorth.Dialogue;
 using UnityEngine;
-using Zenject;
+using System.Collections.Generic;
+using Yarn.Unity;
+using TheNorth.GameEntities;
 
 namespace TheNorth
 {
     [SelectionBase]
-    [RequireComponent(typeof(CharacterController))]
+    [RequireComponent(typeof(CharacterController), typeof(InputHandler), typeof(PlayerCameraController))]
     public class PlayerController : MonoBehaviour
     {
-        [field: Header("Look Settings")]
-        [field: SerializeField] public bool CanLook { get; set; } = true;
-        [field: SerializeField, ShowIf(nameof(CanLook))] public CinemachineCameraTarget CameraPivot { get; private set; }
-        [field: SerializeField, ShowIf(nameof(CanLook)), MinMaxSlider(-90, 90)] public Vector2Int VerticalFov { get; private set; } = new Vector2Int(-90, 90);
-        [field: SerializeField, ShowIf(nameof(CanLook)), MinMaxSlider(-90, 90)] public Vector2Int HorizontalFov { get; private set; } = new Vector2Int(-90, 90);
-        [field: SerializeField, ShowIf(nameof(CanLook))] public bool IgnoreTimeScale { get; private set; } = false;
-        [field: SerializeField, ShowIf(nameof(CanLook))] public bool IsInvertX { get; private set; } = false; // TODO: В дальнейшем следует переделать: Input System Package => Look => Processors => Invert Vector2
-        [field: SerializeField, ShowIf(nameof(CanLook))] public bool IsInvertY { get; private set; } = false; // TODO: В дальнейшем следует переделать: Input System Package => Look => Processors => Invert Vector2
-        [field: SerializeField, ShowIf(nameof(CanLook)), Range(0f, 2.0f)] public float MouseSensitivity { get; private set; } = 0.5f; // TODO: В дальнейшем следует переделать: Input System Package => Look => Processors => Scale Vector2
-
         [field: Header("Movement Settings")]
-        [field: SerializeField] public bool CanMove { get; set; } = true;
+        [field: SerializeField] public bool CanMove { get; private set; } = true;
         [field: SerializeField, ShowIf(nameof(CanMove)), Min(0f)] public float MoveSpeed { get; private set; } = 8f;
         [field: SerializeField, ShowIf(nameof(CanMove)), Range(0.1f, 20f)] public float MoveAcceleration { get; private set; } = 10.0f;
         [field: SerializeField, ShowIf(nameof(CanMove))] public bool CanMoveInAir { get; private set; } = true;
+
         [field: SerializeField, ShowIf(nameof(CanMove)), Space(10)] public bool CanSprint { get; private set; } = true;
         [field: SerializeField, ShowIf(EConditionOperator.And, nameof(CanMove), nameof(CanSprint)), Min(1f)] public float SprintSpeedMultiplier { get; private set; } = 2f;
 
-        [field: SerializeField, Space(10)] public bool CanJump { get; set; } = true;
+        [field: SerializeField, Space(10)] public bool CanJump { get; private set; } = true;
         [field: SerializeField, ShowIf(nameof(CanJump)), Min(0f)] public float JumpHeight { get; private set; } = 8.0f;
 
-        [field: SerializeField, Space(10)] public bool CanCrouch { get; set; } = true;
+        [field: SerializeField, Space(10)] public bool CanCrouch { get; private set; } = true;
         [field: SerializeField, ShowIf(nameof(CanCrouch)), Range(0f, 1f)] public float CrouchHeightMultiplier { get; private set; } = 0.5f;
         [field: SerializeField, ShowIf(EConditionOperator.And, nameof(CanMove), nameof(CanCrouch)), Range(0f, 1f)] public float CrouchSpeedMultiplier { get; private set; } = 0.5f;
         [field: SerializeField, ShowIf(nameof(CanMove))] public float HeightAcceleration { get; private set; } = 10.0f;
 
+        [field: SerializeField] private Animator _animator;
+
         [field: Header("Physics Settings")]
-        [field: SerializeField] public bool IsAffectedByGravity { get; set; } = true;
+        [field: SerializeField] public bool IsAffectedByGravity { get; private set; } = true;
         [field: SerializeField, ShowIf(nameof(IsAffectedByGravity)), Range(-20, 0)] public int Gravity { get; private set; } = -10;
 
-        [field: SerializeField, Space(10)] public bool CanPush { get; set; } = true;
+        [field: SerializeField, Space(10)] public bool CanPush { get; private set; } = true;
         [field: SerializeField, ShowIf(nameof(CanPush)), Range(0, 50)] public int PushPower { get; private set; } = 25;
 
         [field: SerializeField, Foldout("Dynamic Parameters"), ReadOnly] public Vector3 CurrentVelocity { get; private set; }
@@ -50,9 +46,13 @@ namespace TheNorth
         [field: SerializeField, Foldout("Dynamic Parameters"), ReadOnly] public bool IsCeiling { get; private set; }
         [field: SerializeField, Foldout("Dynamic Parameters"), ReadOnly] public bool IsCollideSides { get; private set; }
 
-        [Inject] readonly InputActions _input;
-
+        InputHandler _inputHandler;
+        PlayerCameraController _cameraController;
         CharacterController _characterController;
+
+        private readonly HashSet<object> _sprintRestrictions = new();
+        private readonly HashSet<object> _jumpRestrictions = new();
+
         Vector3 _moveVelocity;
         Vector3 _moveVelocityVertical;
         Vector3 _moveVelocityHorizontal;
@@ -60,195 +60,533 @@ namespace TheNorth
         Vector3 _targetDirection;
         Vector3 _defaultCenter;
         Vector3 _defaultCameraPivotPosition;
+
         float _defaultHeight;
         float _targetRotation;
-        float _cameraPitch;
-        float _cameraYaw;
         float _speed;
         float _speedMultiplier;
         float _speedMultiplierInAir;
+
         bool _canStandHere;
+
+        StaminaSystem _stamina;
+        bool _sprintBlockedUntilRelease;
+
+        Transform _currentPlatform;
+        IMovingObject _currentPlatformMover;
+
+        Vector3 _platformVelocity;
+        Vector3 _platformAngularVelocity;
+        Vector3 _lastPlatformVelocity;
+
+        bool _wasOnPlatformLastFrame;
+
+        private DialogueRunner _dialogueRunner;
+        private bool _dialogueActive;
 
         void Awake()
         {
-            if (CameraPivot == null)
-            {
-                foreach (CinemachineCameraTarget child in GetComponentsInChildren<CinemachineCameraTarget>())
-                {
-                    CameraPivot = child;
-                    break;
-                }
-            }
-            _characterController = _characterController != null ? _characterController : GetComponent<CharacterController>();
+            _characterController = GetComponent<CharacterController>();
+            _inputHandler = GetComponent<InputHandler>();
+            _cameraController = GetComponent<PlayerCameraController>();
+            _stamina = GetComponent<StaminaSystem>();
+
+            _cameraController.Initialize(transform, _inputHandler);
+
+            _defaultCameraPivotPosition =
+                _cameraController.GetCameraPivotLocalPosition();
         }
+
         void Start()
         {
+            Debug.Log(
+                $"PlayerController Initialize: InputHandler={_inputHandler != null}, CameraController={_cameraController != null}");
+
+            if (_inputHandler == null || _cameraController == null)
+            {
+                Debug.LogError(
+                    "Critical components missing! Disabling PlayerController.",
+                    this);
+
+                enabled = false;
+                return;
+            }
+
+            _cameraController.Initialize(transform, _inputHandler);
+
+            _defaultCameraPivotPosition =
+                _cameraController.GetCameraPivotLocalPosition();
+
             _defaultHeight = _characterController.height;
             _defaultCenter = _characterController.center;
-            _defaultCameraPivotPosition = CameraPivot.transform.localPosition;
+
+            _dialogueRunner = FindFirstObjectByType<DialogueRunner>();
+
+            if (_dialogueRunner != null)
+            {
+                _dialogueRunner.onDialogueStart.AddListener(
+                    OnDialogueStarted);
+
+                _dialogueRunner.onDialogueComplete.AddListener(
+                    OnDialogueCompleted);
+            }
+
+            Debug.Log("PlayerController initialized successfully");
         }
+
         void Update()
         {
-            CheckStates();
+            if (_inputHandler == null || _inputHandler.Player == null)
+            {
+                Debug.LogError("Input system became unavailable!");
 
-            if (CanLook)
-                ApplyLook();
+                enabled = false;
+                return;
+            }
+
+            CheckStates();
+            HandleSprintStamina();
 
             if (IsAffectedByGravity)
                 ApplyGravity();
 
             if (CanCrouch)
+            {
                 ApplyHeight();
+                _animator.SetBool("isCrouching", IsCrouching);
+            }
 
             _speedMultiplier = GetSpeedMultiplier();
 
-            if (!IsGrounded && _moveVelocityHorizontalInAir == Vector3.zero)
-                _moveVelocityHorizontalInAir = _moveVelocityHorizontal;
+            if (!IsGrounded &&
+                _moveVelocityHorizontalInAir == Vector3.zero)
+            {
+                _moveVelocityHorizontalInAir =
+                    _moveVelocityHorizontal;
+            }
 
-            if (CanJump)
+            if (CanJump && !_dialogueActive)
                 ApplyJump();
 
-            if (CanMove)
+            if (CanMove && !_dialogueActive)
+            {
                 ApplyMove();
+            }
+            else if (_dialogueActive)
+            {
+                _moveVelocityHorizontal = Vector3.zero;
+
+                if (_animator != null)
+                {
+                    _animator.SetFloat("moveX", 0f);
+                    _animator.SetFloat("moveY", 0f);
+                }
+            }
 
             FinalizeMove();
-            _characterController.Move(_moveVelocity * Time.deltaTime);
+
+            _characterController.Move(
+                _moveVelocity * Time.deltaTime);
         }
+
+        public void SetMovementEnabled(bool isEnabled)
+        {
+            CanMove = isEnabled;
+
+            if (!isEnabled)
+            {
+                _moveVelocityHorizontal = Vector3.zero;
+
+                _animator.SetFloat("moveX", 0f);
+                _animator.SetFloat("moveY", 0f);
+            }
+        }
+
+        void HandleSprintStamina()
+        {
+            if (_stamina == null)
+                return;
+
+            if (_sprintBlockedUntilRelease)
+            {
+                if (!_inputHandler.Player.CachedSprintValue)
+                    _sprintBlockedUntilRelease = false;
+
+                IsSprinting = false;
+                return;
+            }
+
+            if (!IsSprinting)
+                return;
+
+            if (_stamina.IsExhausted ||
+                !_stamina.TrySpendSprintStamina(Time.deltaTime))
+            {
+                _sprintBlockedUntilRelease = true;
+                IsSprinting = false;
+            }
+        }
+
+        public void SetJumpEnabled(bool isEnabled)
+            => CanJump = isEnabled;
+
+        public void SetCrouchEnabled(bool isEnabled)
+            => CanCrouch = isEnabled;
+
         void OnControllerColliderHit(ControllerColliderHit hit)
         {
+            IMovingObject movingObject =
+                hit.gameObject.GetComponent<IMovingObject>();
+
+            if (movingObject != null &&
+                IsGrounded &&
+                hit.moveDirection.y < -0.3f)
+            {
+                Debug.Log(
+                    $"PlayerController: встал на платформу: {hit.gameObject.name}");
+
+                _currentPlatform = hit.transform;
+                _currentPlatformMover = movingObject;
+            }
+            else if (_currentPlatform == hit.transform &&
+                     !IsGrounded)
+            {
+                Debug.Log(
+                    $"PlayerController: сбросил платформу: {hit.gameObject.name}");
+
+                _currentPlatform = null;
+                _currentPlatformMover = null;
+            }
+
             if (!CanPush)
                 return;
 
             Rigidbody body = hit.rigidbody;
 
-            // No rigidbody
             if (body == null || body.isKinematic)
                 return;
 
-            // We dont want to push objects below us
             if (hit.moveDirection.y < -0.3f)
                 return;
 
-            // Calculate push direction from move direction
-            // We only push objects to the sides never up and down
-            Vector3 pushDir = new(hit.moveDirection.x, 0f, hit.moveDirection.z);
+            Vector3 pushDir = new(
+                hit.moveDirection.x,
+                0f,
+                hit.moveDirection.z);
 
-            // Apply the push
             body.AddForce(pushDir * PushPower);
         }
+
         void OnDrawGizmos()
         {
             if (IsMoving)
             {
                 Gizmos.color = Color.green;
-                Gizmos.DrawRay(transform.position + _characterController.center, _moveVelocityHorizontal * 0.5f);
+
+                Gizmos.DrawRay(
+                    transform.position + _characterController.center,
+                    _moveVelocityHorizontal * 0.5f);
             }
+
             if (IsCrouching)
             {
                 Gizmos.color = Color.red;
-                Gizmos.DrawRay(transform.position + new Vector3(0f, _defaultHeight * CrouchHeightMultiplier, 0f), Vector3.up * (_defaultHeight - (_defaultHeight * CrouchHeightMultiplier)));
+
+                Gizmos.DrawRay(
+                    transform.position +
+                    new Vector3(
+                        0f,
+                        _defaultHeight * CrouchHeightMultiplier,
+                        0f),
+                    Vector3.up *
+                    (_defaultHeight -
+                    (_defaultHeight * CrouchHeightMultiplier)));
             }
+
             Gizmos.color = Color.red;
-            Gizmos.DrawSphere(transform.position + new Vector3(0f, _defaultHeight, 0f), 0.02f);
+
+            Gizmos.DrawSphere(
+                transform.position +
+                new Vector3(0f, _defaultHeight, 0f),
+                0.02f);
         }
 
         void CheckStates()
         {
+            UpdatePlatformState();
+
+            if (_inputHandler == null ||
+                _inputHandler.Player == null)
+            {
+                Debug.LogWarning(
+                    "InputHandler or Player is null in CheckStates()");
+                return;
+            }
+
             CurrentVelocity = _characterController.velocity;
             CurrentSpeed = CurrentVelocity.magnitude;
             IsGrounded = _characterController.isGrounded;
-            IsCeiling = (_characterController.collisionFlags & CollisionFlags.Above) != 0;
-            IsCollideSides = (_characterController.collisionFlags & CollisionFlags.Sides) != 0;
+
+            IsCeiling =
+                (_characterController.collisionFlags &
+                CollisionFlags.Above) != 0;
+
+            IsCollideSides =
+                (_characterController.collisionFlags &
+                CollisionFlags.Sides) != 0;
+
             IsMoving = CurrentSpeed != 0f;
-            IsSprinting = CanSprint && IsGrounded && IsMoving && _input.Player.Sprint.IsPressed() && !IsCrouching;
-            IsCrouching = CanCrouch && _input.Player.Crouch.IsPressed();
+
+            CheckOverheadObstacles();
+
+            IsCrouching =
+                CanCrouch &&
+                _inputHandler.Player.CachedCrouchValue ||
+                !_canStandHere;
+
+            IsSprinting =
+                CanSprint &&
+                IsGrounded &&
+                IsMoving &&
+                _inputHandler.Player.CachedSprintValue &&
+                !IsCrouching &&
+                _sprintRestrictions.Count == 0;
         }
+
+        void UpdatePlatformState()
+        {
+            bool isOnPlatform =
+                _currentPlatformMover != null && IsGrounded;
+
+            if (isOnPlatform)
+            {
+                ProcessPlatformMovement();
+            }
+            else
+            {
+                HandlePlatformDetachment();
+            }
+        }
+
+        void ProcessPlatformMovement()
+        {
+            _platformVelocity =
+                _currentPlatformMover.GetVelocity();
+
+            _platformAngularVelocity =
+                _currentPlatformMover.GetAngularVelocity();
+
+            CalculateRotationalVelocity();
+
+            _wasOnPlatformLastFrame = true;
+
+            ApplyPlatformRotation();
+        }
+
+        void CalculateRotationalVelocity()
+        {
+            if (_platformAngularVelocity.sqrMagnitude <= 0.0001f)
+                return;
+
+            Vector3 centerOfRotation =
+                _currentPlatformMover.GetCenterOfMass();
+
+            Vector3 characterPosition =
+                transform.position + _characterController.center;
+
+            Vector3 centerToCharacter =
+                characterPosition - centerOfRotation;
+
+            Quaternion rotationFromPlatform =
+                Quaternion.Euler(
+                    Mathf.Rad2Deg *
+                    _platformAngularVelocity *
+                    Time.deltaTime);
+
+            Vector3 rotatedPoint =
+                centerOfRotation +
+                (rotationFromPlatform * centerToCharacter);
+
+            Vector3 velocityFromRotation =
+                (rotatedPoint - characterPosition) /
+                Time.deltaTime;
+
+            _platformVelocity += velocityFromRotation;
+        }
+
+        void ApplyPlatformRotation()
+        {
+            if (_platformAngularVelocity.sqrMagnitude <= 0.0001f)
+                return;
+
+            float yRotation =
+                _platformAngularVelocity.y *
+                Mathf.Rad2Deg *
+                Time.deltaTime;
+
+            transform.Rotate(0f, yRotation, 0f);
+        }
+
+        void HandlePlatformDetachment()
+        {
+            if (_wasOnPlatformLastFrame && !IsGrounded)
+            {
+            }
+            else if (IsGrounded)
+            {
+                _lastPlatformVelocity = Vector3.zero;
+                _wasOnPlatformLastFrame = false;
+            }
+
+            _currentPlatform = null;
+            _currentPlatformMover = null;
+            _platformVelocity = Vector3.zero;
+            _platformAngularVelocity = Vector3.zero;
+        }
+
         void ApplyGravity()
         {
-            // Stop vertical velocity dropping when grounded
             if (IsGrounded && _moveVelocityVertical.y < 0f)
             {
                 _moveVelocityVertical.y = Gravity * 0.5f;
                 _moveVelocityHorizontalInAir = Vector3.zero;
             }
 
-            // Applying gravity in flight
             if (!IsGrounded && _moveVelocityVertical.y > 0f)
-                _moveVelocityVertical.y += Gravity * Time.deltaTime;
+            {
+                _animator.SetTrigger("InAir");
 
-            // Applying more gravity on landing
-            // It makes jump less floaty and more controllable when landing
+                _moveVelocityVertical.y +=
+                    Gravity * Time.deltaTime;
+            }
+
             if (!IsGrounded && _moveVelocityVertical.y <= 0f)
-                _moveVelocityVertical.y += 2f * Gravity * Time.deltaTime;
+            {
+                _animator.SetTrigger("Landing");
+
+                _moveVelocityVertical.y +=
+                    2f * Gravity * Time.deltaTime;
+            }
         }
+
+        void CheckOverheadObstacles()
+        {
+            Vector3 originInCrouchHeight =
+                transform.position +
+                new Vector3(
+                    0f,
+                    _defaultHeight * CrouchHeightMultiplier,
+                    0f);
+
+            float distanceToDefaultHeight =
+                _defaultHeight -
+                (_defaultHeight * CrouchHeightMultiplier);
+
+            _canStandHere = !Physics.Raycast(
+                originInCrouchHeight,
+                Vector3.up,
+                distanceToDefaultHeight);
+        }
+
         void ApplyHeight()
         {
-            // UNDONE: В присяде с препятствием над головой, если отжать присяд, меняется _speedMultiplier
-            // Checking for overhead obstacles
-            Vector3 originInCrouchHeight = transform.position + new Vector3(0f, _defaultHeight * CrouchHeightMultiplier, 0f);
-            float distanceToDefaultHeight = _defaultHeight - (_defaultHeight * CrouchHeightMultiplier);
-            if (Physics.Raycast(originInCrouchHeight, Vector3.up, distanceToDefaultHeight))
-            {
-                _canStandHere = false;
+            if (!_canStandHere)
                 return;
-            }
-            else
-            {
-                _canStandHere = true;
-            }
 
-            // Accelerate or decelerate to target height
             float currentHeight = _characterController.height;
-            Vector3 currentCenter = _characterController.center;
-            Vector3 curentCameraPivotPosition = CameraPivot.transform.localPosition;
+
+            Vector3 currentCenter =
+                _characterController.center;
+
+            Vector3 currentCameraPivotPosition =
+                _cameraController.GetCameraPivotLocalPosition();
+
             float targetHeight;
             Vector3 targetCenter;
             Vector3 targetCameraPivotPosition;
-            if (!IsCrouching && _canStandHere)
+
+            if (!IsCrouching)
             {
                 targetHeight = _defaultHeight;
                 targetCenter = _defaultCenter;
-                targetCameraPivotPosition = _defaultCameraPivotPosition;
+
+                targetCameraPivotPosition =
+                    _defaultCameraPivotPosition;
             }
             else
             {
-                targetHeight = CrouchHeightMultiplier * _defaultHeight;
-                targetCenter = _defaultCenter - new Vector3(0f, _defaultCenter.y * CrouchHeightMultiplier, 0f);
-                targetCameraPivotPosition = _defaultCameraPivotPosition - new Vector3(0f, _defaultCameraPivotPosition.y * CrouchHeightMultiplier, 0f);
+                targetHeight =
+                    CrouchHeightMultiplier * _defaultHeight;
+
+                targetCenter =
+                    _defaultCenter -
+                    new Vector3(
+                        0f,
+                        _defaultCenter.y * CrouchHeightMultiplier,
+                        0f);
+
+                targetCameraPivotPosition =
+                    _defaultCameraPivotPosition -
+                    new Vector3(
+                        0f,
+                        _defaultCameraPivotPosition.y *
+                        CrouchHeightMultiplier,
+                        0f);
             }
 
             float offset = 0.01f;
-            if (currentHeight < targetHeight - offset
-                || currentHeight > targetHeight + offset)
+
+            if (currentHeight < targetHeight - offset ||
+                currentHeight > targetHeight + offset)
             {
-                _characterController.height = Mathf.Lerp(currentHeight, targetHeight, Time.deltaTime * HeightAcceleration);
-                _characterController.center = Vector3.Lerp(currentCenter, targetCenter, Time.deltaTime * HeightAcceleration);
-                CameraPivot.transform.localPosition = Vector3.Lerp(curentCameraPivotPosition, targetCameraPivotPosition, Time.deltaTime * HeightAcceleration);
+                _characterController.height = Mathf.Lerp(
+                    currentHeight,
+                    targetHeight,
+                    Time.deltaTime * HeightAcceleration);
+
+                _characterController.center = Vector3.Lerp(
+                    currentCenter,
+                    targetCenter,
+                    Time.deltaTime * HeightAcceleration);
+
+                _cameraController.SetCameraPivotLocalPosition(
+                    Vector3.Lerp(
+                        currentCameraPivotPosition,
+                        targetCameraPivotPosition,
+                        Time.deltaTime * HeightAcceleration));
             }
             else
             {
                 _characterController.height = targetHeight;
                 _characterController.center = targetCenter;
-                CameraPivot.transform.localPosition = targetCameraPivotPosition;
+
+                _cameraController.SetCameraPivotLocalPosition(
+                    targetCameraPivotPosition);
             }
         }
+
         void ApplyJump()
         {
             if (IsGrounded)
             {
-                if (_input.Player.Jump.IsPressed())
+                if (_inputHandler.Player.CachedJumpValue &&
+                    _jumpRestrictions.Count == 0)
                 {
-                    // Sqrt(-2 * g * h) = how much velocity needed to reach desired height
-                    _moveVelocityVertical.y = Mathf.Sqrt(-2f * Gravity * JumpHeight);
-                    _speedMultiplierInAir = _speedMultiplier;
+                    _animator.SetTrigger("Takeoff");
 
+                    _moveVelocityVertical.y =
+                        Mathf.Sqrt(-2f * Gravity * JumpHeight);
+
+                    _speedMultiplierInAir = _speedMultiplier;
                 }
                 else
                 {
-                    _speedMultiplierInAir = GetSpeedMultiplier();
+                    _speedMultiplierInAir =
+                        GetSpeedMultiplier();
                 }
             }
         }
+
         float GetSpeedMultiplier()
         {
             if (IsCrouching)
@@ -259,62 +597,172 @@ namespace TheNorth
 
             return 1f;
         }
+
         void ApplyMove()
         {
-            // Calculating target speed
+            Vector2 moveInput =
+                _inputHandler.Player.CachedMoveValue;
+
             float targetSpeed;
+
             if (IsGrounded)
                 targetSpeed = MoveSpeed * _speedMultiplier;
             else
                 targetSpeed = MoveSpeed * _speedMultiplierInAir;
 
-            if (_input.Player.Move.ReadValue<Vector2>() == Vector2.zero)
+            if (moveInput == Vector2.zero)
                 targetSpeed = 0f;
 
-            // Accelerate or decelerate to target speed
-            float currentHorizontalSpeed = new Vector3(CurrentVelocity.x, 0f, CurrentVelocity.z).magnitude;
+            Vector3 horizontalPlatformVelocity =
+                new Vector3(
+                    _platformVelocity.x,
+                    0f,
+                    _platformVelocity.z);
+
+            Vector3 horizontalCurrentVelocity =
+                new Vector3(
+                    CurrentVelocity.x,
+                    0f,
+                    CurrentVelocity.z);
+
+            float currentHorizontalSpeed =
+                (horizontalCurrentVelocity -
+                horizontalPlatformVelocity).magnitude;
+
             float offset = 0.1f;
-            if (currentHorizontalSpeed < targetSpeed - offset
-                || currentHorizontalSpeed > targetSpeed + offset)
+
+            if ((currentHorizontalSpeed < targetSpeed - offset ||
+                 currentHorizontalSpeed > targetSpeed + offset) &&
+                _lastPlatformVelocity == _platformVelocity)
             {
-                _speed = Mathf.Lerp(currentHorizontalSpeed, targetSpeed * _input.Player.Move.ReadValue<Vector2>().magnitude, Time.deltaTime * MoveAcceleration);
+                _speed = Mathf.Lerp(
+                    currentHorizontalSpeed,
+                    targetSpeed * moveInput.magnitude,
+                    Time.deltaTime * MoveAcceleration);
             }
             else
             {
                 _speed = targetSpeed;
             }
 
-            // Applying movement
-            if (_input.Player.Move.ReadValue<Vector2>() != Vector2.zero)
+            if (moveInput != Vector2.zero)
             {
-                _targetRotation = Mathf.Atan2(_input.Player.Move.ReadValue<Vector2>().x, _input.Player.Move.ReadValue<Vector2>().y) * Mathf.Rad2Deg + CameraPivot.transform.eulerAngles.y;
+                _targetRotation =
+                    Mathf.Atan2(moveInput.x, moveInput.y) *
+                    Mathf.Rad2Deg +
+                    _cameraController.CameraYaw;
             }
-            _targetDirection = Quaternion.Euler(0f, _targetRotation, 0f) * Vector3.forward;
 
-            // Finalize horizontal velocity
-            _moveVelocityHorizontal = _targetDirection * _speed;
+            _targetDirection =
+                Quaternion.Euler(0f, _targetRotation, 0f) *
+                Vector3.forward;
+
+            _animator.SetFloat("moveX", moveInput.x * _speed);
+            _animator.SetFloat("moveY", moveInput.y * _speed);
+
+            _moveVelocityHorizontal =
+                _targetDirection * _speed;
         }
+
         void FinalizeMove()
         {
-            // Keep horizonal velocity in air
-            if (!CanMoveInAir && _moveVelocityHorizontalInAir != Vector3.zero)
-                _moveVelocityHorizontal = _moveVelocityHorizontalInAir;
+            if (!CanMoveInAir &&
+                _moveVelocityHorizontalInAir != Vector3.zero)
+            {
+                _moveVelocityHorizontal =
+                    _moveVelocityHorizontalInAir;
+            }
 
-            // Check if player under the ceiling
             if (IsCeiling && _moveVelocityVertical.y > 0f)
                 _moveVelocityVertical.y = 0f;
 
-            _moveVelocity = _moveVelocityHorizontal + _moveVelocityVertical;
+            if (_currentPlatformMover != null && IsGrounded)
+            {
+                Vector3 horizontalPlatformVelocity =
+                    new Vector3(
+                        _platformVelocity.x,
+                        0f,
+                        _platformVelocity.z);
 
+                _moveVelocityHorizontal +=
+                    horizontalPlatformVelocity;
+            }
+            else if (_wasOnPlatformLastFrame &&
+                     !IsGrounded &&
+                     _lastPlatformVelocity.sqrMagnitude > 0.01f)
+            {
+                Vector3 horizontalPlatformVelocity =
+                    new Vector3(
+                        _lastPlatformVelocity.x,
+                        0f,
+                        _lastPlatformVelocity.z);
+
+                _moveVelocityHorizontal +=
+                    horizontalPlatformVelocity;
+
+                _lastPlatformVelocity *= 0.95f;
+            }
+
+            if (_currentPlatformMover != null && IsGrounded)
+                _lastPlatformVelocity = _platformVelocity;
+
+            _moveVelocity =
+                _moveVelocityHorizontal + _moveVelocityVertical;
         }
-        void ApplyLook()
-        {
-            _cameraPitch += (IsInvertY ? 1 : -1) * _input.Player.Look.ReadValue<Vector2>().y * MouseSensitivity * (IgnoreTimeScale ? 1f : Time.timeScale);
-            _cameraPitch = Mathf.Clamp(_cameraPitch, VerticalFov.x, VerticalFov.y);
-            CameraPivot.transform.localRotation = Quaternion.Euler(_cameraPitch, 0f, 0f);
 
-            _cameraYaw += (IsInvertX ? -1 : 1) * _input.Player.Look.ReadValue<Vector2>().x * MouseSensitivity * (IgnoreTimeScale ? 1f : Time.timeScale);
-            transform.rotation = Quaternion.Euler(0f, _cameraYaw, 0f);
+        private void OnDialogueStarted()
+        {
+            _dialogueActive = true;
+        }
+
+        // Блокируем прыжок при закрытии диалога пробелом.
+        private void OnDialogueCompleted()
+        {
+            if (_inputHandler != null &&
+                _inputHandler.Player != null)
+            {
+                _inputHandler.Player.SuppressJumpUntilRelease();
+            }
+
+            _dialogueActive = false;
+        }
+
+        private void OnDestroy()
+        {
+            if (_dialogueRunner == null)
+                return;
+
+            _dialogueRunner.onDialogueStart.RemoveListener(
+                OnDialogueStarted);
+
+            _dialogueRunner.onDialogueComplete.RemoveListener(
+                OnDialogueCompleted);
+        }
+
+        public void SetSprintRestricted(
+            object source,
+            bool restricted)
+        {
+            if (source == null)
+                return;
+
+            if (restricted)
+                _sprintRestrictions.Add(source);
+            else
+                _sprintRestrictions.Remove(source);
+        }
+
+        public void SetJumpRestricted(
+            object source,
+            bool restricted)
+        {
+            if (source == null)
+                return;
+
+            if (restricted)
+                _jumpRestrictions.Add(source);
+            else
+                _jumpRestrictions.Remove(source);
         }
     }
 }

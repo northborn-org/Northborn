@@ -10,7 +10,7 @@ namespace TheNorth.Events
     {
         #region CORE
 
-        static EventBus s_instance;
+        private static EventBus s_instance;
 
         public EventBus()
         {
@@ -20,8 +20,8 @@ namespace TheNorth.Events
         public static EventBus Events { get => s_instance ??= new EventBus(); }
 
         [RuntimeInitializeOnLoadMethod]
-        static void Init() => s_instance = Events;
-        
+        private static void RuntimeInitializeOnLoadMethod() => s_instance ??= new EventBus();
+
         #endregion
 
         // Добавьте внизу свои глобальные ивенты
@@ -30,13 +30,15 @@ namespace TheNorth.Events
 
         // Game
         public Action GameStarted { get; set; }
-        public Action GameStopped { get; set; }
-        public Action GameFailed { get; set; }
-        public Action GameEnded { get; set; }
         public Action GamePaused { get; set; }
-        public Action GameContinued { get; set; }
+        public Action GameResumed { get; set; }
+        public Action GameStopped { get; set; }
+        public Action GameEnded { get; set; }
 
         // GameFlow
+        /// <summary>
+        /// <c> float </c> - TimeScale value
+        /// </summary>
         public Action<float> GameFlowTimeScaleChanged { get; set; }
 
         // Player

@@ -6,21 +6,6 @@ EditorUserSettings:
   serializedVersion: 4
   m_ConfigSettings:
     RecentlyUsedSceneGuid-0:
-      value: 0553065e54030b5a5f5f5e2615255a44444e49292e7874347e7e4b37bbb53568
-      flags: 0
-    RecentlyUsedSceneGuid-1:
-      value: 5a08575f5207595a0f5d59741173094444164f7d7d2a23317c7a4465bbe1646d
-      flags: 0
-    RecentlyUsedSceneGuid-2:
-      value: 520300055d075e0d5c565f7241760a44451519782f7c72652b791e62bae5326a
-      flags: 0
-    RecentlyUsedSceneGuid-3:
-      value: 0607505606005c5f5b56097040250b44134f4d79787123357f791f63bbe36261
-      flags: 0
-    RecentlyUsedSceneGuid-4:
-      value: 5254055307575a595a585a2048210f444f4e1d2c2e2c73332f2d4531b6b96769
-      flags: 0
-    RecentlyUsedSceneGuid-5:
       value: 0506505750500d5d540f5d7a41275d441716497d797c24652e711965b6e1303a
       flags: 0
     vcSharedLogLevel:
@@ -31,7 +16,7 @@ EditorUserSettings:
   m_VCDebugCmd: 0
   m_VCDebugOut: 0
   m_SemanticMergeMode: 2
-  m_DesiredImportWorkerCount: 4
+  m_DesiredImportWorkerCount: 5
   m_StandbyImportWorkerCount: 2
   m_IdleImportWorkerShutdownDelay: 60000
   m_VCShowFailedCheckout: 1

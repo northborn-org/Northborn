@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace TheNorth
+namespace TheNorth.UI
 {
     public class MainMenu : MonoBehaviour
     {

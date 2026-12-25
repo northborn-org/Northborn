@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0566c543472bca48805f5cd7b2d6628, type: 3}
+  m_Name: Cheese
+  m_EditorClassIdentifier: 
+  _idName: item_consumable_cheese
+  _name: Cheese
+  _description: 'Cheese from rat''s land
+
+    Restores a little bit health'
+  _rarity: 1
+  _interactions: 5
+  _icon: {fileID: 0}
+  _model: {fileID: 0}
+  _itemObjectPrefab: {fileID: 4604457423482074780, guid: 743cd0a15f793e34dba04936aa9acc7a, type: 3}
+  _value: 10
+  _cooldown: 0
+  _speed: 0
+  _useEffect: {fileID: 0}
+  _useSound: {fileID: 0}

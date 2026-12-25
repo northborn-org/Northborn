@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using NaughtyAttributes;
+using TheNorth.GameEntities;
 using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.AI;
@@ -54,7 +55,7 @@ namespace TheNorth
         BehaviorGraphAgent _behaviorGraphAgent;
         Character _character;
         GameObject _parentWaypoints;
-        
+
         // TODO: Сделать в отдельном классе парсер всех BlackboardVariable
         BlackboardVariable<List<Vector3>> _waypointsBBV;
         BlackboardVariable<Character> _enemyCharacterBBV;
@@ -74,14 +75,14 @@ namespace TheNorth
 
             _behaviorGraphAgent.BlackboardReference.GetVariable("EnemyCharacter", out _enemyCharacterBBV);
             _enemyCharacterBBV.Value = _enemyCharacterBBV.Value != null ? _enemyCharacterBBV.Value : _character;
-            
+
             _behaviorGraphAgent.BlackboardReference.GetVariable("Attack Source", out _attackSourceBBV);
             _attackSourceBBV.Value = _attackSourceBBV.Value != null ? _attackSourceBBV.Value : _character.AttackSource;
 
             _behaviorGraphAgent.BlackboardReference.GetVariable("Waypoints", out _waypointsBBV);
 
             _behaviorGraphAgent.BlackboardReference.GetVariable("TargetPosition", out _targetPositionBBV);
-            
+
             _behaviorGraphAgent.BlackboardReference.GetVariable("TargetGameObject", out _targetGameObjectBBV);
         }
         void OnEnable()
@@ -118,10 +119,10 @@ namespace TheNorth
                 _parentWaypoints = new GameObject($"Waypoints ({name} [{GetInstanceID()}])");
                 _parentWaypoints.transform.position = position;
             }
-            
+
             GameObject waypoint = Instantiate(_waypointPrefab, position, Quaternion.identity, _parentWaypoints.transform);
             waypoint.name = $"Waypoint {_waypoints.Count}";
-            
+
             _waypoints.Add(waypoint.transform);
         }
         /// <summary>

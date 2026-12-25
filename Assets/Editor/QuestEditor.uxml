@@ -1,0 +1,18 @@
+<engine:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:engine="UnityEngine.UIElements" xmlns:editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Assets/Editor/QuestEditor.uss?fileID=7433441132597879392&amp;guid=ac27d43b7b610db459a375402a6c340b&amp;type=3#QuestEditor"/>
+    <SplitView name="SplitView" fixed-pane-initial-dimension="300">
+        <engine:VisualElement name="left-panel" style="flex-grow: 1;">
+            <SplitView name="SplitView" fixed-pane-initial-dimension="300" orientation="Vertical">
+                <engine:VisualElement name="left-panel" style="flex-grow: 1;">
+                    <engine:TreeView name="ResourceView" style="flex-grow: 1;"/>
+                </engine:VisualElement>
+                <engine:VisualElement name="right-panel" style="flex-grow: 1;">
+                    <InspectorView style="flex-grow: 1;"/>
+                </engine:VisualElement>
+            </SplitView>
+        </engine:VisualElement>
+        <engine:VisualElement name="right-panel" style="flex-grow: 1;">
+            <QuestGraphView style="height: 51px; flex-grow: 1;"/>
+        </engine:VisualElement>
+    </SplitView>
+</engine:UXML>

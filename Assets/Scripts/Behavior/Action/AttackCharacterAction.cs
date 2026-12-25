@@ -1,17 +1,16 @@
 ﻿using System;
-using TheNorth;
+using TheNorth.GameEntities;
 using Unity.Behavior;
+using Unity.Properties;
 using UnityEngine;
 using Action = Unity.Behavior.Action;
-using Unity.Properties;
-using UnityEngine.Windows;
 
 [Serializable, GeneratePropertyBag]
 [NodeDescription(
-    name: "Attack Character", 
+    name: "Attack Character",
     story: "[Character] attacks [Target]",
     description: "Attacks [Target] using [Character] attack methods.",
-    category: "Action/Custom", 
+    category: "Action/Custom",
     id: "37648d4c98f7c1b11453c342f535c171")]
 public partial class AttackCharacterAction : Action
 {
@@ -27,10 +26,10 @@ public partial class AttackCharacterAction : Action
 
     protected override Status OnUpdate()
     {
-        if (Character.Value.CanAttack)
-        {
-            _isHit = Character.Value.TryAttack(Character.Value.AttackSource);
-        }
+        if (!Character.Value.IsArmed)
+            Character.Value.ArmWeapon(true);
+
+        _isHit = Character.Value.TryAttack(Character.Value.AttackSource);
 
         if (_isHit)
             return Status.Success;

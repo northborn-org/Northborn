@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c644ce008e199b142ace7a32c02f9552, type: 3}
+  m_Name: Bow
+  m_EditorClassIdentifier: Assembly-CSharp::TheNorth.Items.RangedData
+  _idName: item_weapon_bow
+  _name: Bow
+  _description: Bow
+  _rarity: 0
+  _interactions: 6
+  _icon: {fileID: 0}
+  _model: {fileID: 7004734136822316675, guid: 434779c710d313b40b1b51182c0104a2, type: 3}
+  _itemObjectPrefab: {fileID: 8360029159494934977, guid: 5c3ad4bfb9926464f8846e31c580519f, type: 3}
+  _damage: 10
+  _delay: 0.5
+  _distance: 0
+  _speed: 2
+  _layer:
+    serializedVersion: 2
+    m_Bits: 0
+  _hitEffect: {fileID: 0}
+  _hit: {fileID: 0}
+  _swing: {fileID: 0}
+  _isRanged: 1
+  _coneAngle: 60
+  _additionalRays: 16
+  _projectilePrefab: {fileID: 7531471622485565298, guid: 2fb41b38ac93c4e4187a10244d56af95, type: 3}
+  _projectileForce: 15

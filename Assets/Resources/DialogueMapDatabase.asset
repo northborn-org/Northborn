@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1d054ad39c2b174bbe103e9fd7de470, type: 3}
+  m_Name: DialogueMapDatabase
+  m_EditorClassIdentifier: 
+  _title: "Карта окрестностей"
+  _villages:
+  - _id: hammarsdal
+    _displayName: "Хаммарсдал"
+    _aliases:
+    - Hammarsdal
+    _position: {x: 0.26, y: 0.44}
+    _readVariable: $asked_village_hammarsdal
+  - _id: merkved
+    _displayName: "Мёрквед"
+    _aliases:
+    - Merkved
+    _position: {x: 0.46, y: 0.8}
+    _readVariable: $asked_village_merkved
+  - _id: solstad
+    _displayName: "Сёльстад"
+    _aliases:
+    - Solstad
+    _position: {x: 0.76, y: 0.75}
+    _readVariable: $asked_village_solstad
+  - _id: fjollheim
+    _displayName: "Фьолльхейм"
+    _aliases:
+    - Fjollheim
+    _position: {x: 0.61, y: 0.57}
+    _readVariable: $asked_village_fjollheim
+  - _id: elgrim
+    _displayName: "Эльгрим"
+    _aliases:
+    - Elgrim
+    _position: {x: 0.83, y: 0.45}
+    _readVariable: $asked_village_elgrim

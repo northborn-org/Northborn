@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f0566c543472bca48805f5cd7b2d6628, type: 3}
+  m_Name: Apple
+  m_EditorClassIdentifier: 
+  _idName: item_consumable_apple
+  _name: Apple
+  _description: 'Apple from apple tree
+
+    Restores a little bit health'
+  _rarity: 0
+  _interactions: 5
+  _icon: {fileID: 0}
+  _model: {fileID: 0}
+  _itemObjectPrefab: {fileID: 4530429213704287485, guid: f47ac9adea5f16845bc9094e302700c2, type: 3}
+  _value: 5
+  _cooldown: 0
+  _speed: 0
+  _useEffect: {fileID: 0}
+  _useSound: {fileID: 0}

@@ -1,0 +1,36 @@
+{
+  "NodePositions": {
+    "-34798": {
+      "x": 98.24002,
+      "y": 206.208008,
+      "normalized": {
+        "x": 0.430096775,
+        "y": 0.9027828,
+        "magnitude": 1.0,
+        "sqrMagnitude": 1.0
+      },
+      "magnitude": 228.413757,
+      "sqrMagnitude": 52172.8438
+    },
+    "-74086": {
+      "x": 265.600037,
+      "y": 205.6,
+      "normalized": {
+        "x": 0.790760934,
+        "y": 0.6121251,
+        "magnitude": 1.0,
+        "sqrMagnitude": 1.0
+      },
+      "magnitude": 335.879059,
+      "sqrMagnitude": 112814.742
+    }
+  },
+  "Edges": [
+    {
+      "OutputNodeId": -34798,
+      "OutputPortName": "",
+      "InputNodeId": -74086,
+      "InputPortName": "Begin"
+    }
+  ]
+}

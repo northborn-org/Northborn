@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba5d239523b4332409e760a4aa59fba2, type: 3}
+  m_Name: Legendary Sword
+  m_EditorClassIdentifier: 
+  _idName: item_weapon_legendSword
+  _name: Legendary Sword
+  _description: The most wanted legendary sword
+  _rarity: 3
+  _interactions: 6
+  _icon: {fileID: 21300000, guid: 1ded62f62b33fe74982f221665018aee, type: 3}
+  _model: {fileID: 919132149155446097, guid: 9b9939530ecaf354e9bfca1f824c48e9, type: 3}
+  _itemObjectPrefab: {fileID: 539785451601816212, guid: 70fe8148a1c85ed448148bb5404d4d61, type: 3}
+  _damage: 10
+  _delay: 0.5
+  _distance: 3
+  _speed: 1
+  _layer:
+    serializedVersion: 2
+    m_Bits: 0
+  _hitEffect: {fileID: 3805827236378106100, guid: 33440f2a7e5b7484394bcd8334311852, type: 3}
+  _hit: {fileID: 0}
+  _swing: {fileID: 0}
+  _isRanged: 0
+  _coneAngle: 60
+  _additionalRays: 16

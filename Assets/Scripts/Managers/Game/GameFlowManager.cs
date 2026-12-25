@@ -8,8 +8,15 @@ namespace TheNorth
     /// </summary>
     public class GameFlowManager
     {
-        GameFlowManager() { }
+        private bool _isPaused;
+        private float _timeScaleBeforePause;
 
+        GameFlowManager()
+        {
+            _timeScaleBeforePause = TimeScale;
+        }
+
+        public bool IsPaused => _isPaused;
         public float TimeScale
         {
             get => Time.timeScale;
@@ -21,6 +28,19 @@ namespace TheNorth
         }
         public int TargetFPS { get => Application.targetFrameRate; set => Application.targetFrameRate = value; }
 
+        public void PauseGame()
+        {
+            _timeScaleBeforePause = TimeScale;
+            TimeScale = 0f;
+            _isPaused = true;
+            EventBus.Events.GamePaused?.Invoke();
+        }
+        public void ResumeGame()
+        {
+            TimeScale = _timeScaleBeforePause != 0f ? _timeScaleBeforePause : 1f;
+            _isPaused = false;
+            EventBus.Events.GameResumed?.Invoke();
+        }
         public void ResetTimeScale()
         {
             TimeScale = 1f;

@@ -1,0 +1,23 @@
+title: Start
+---
+<<camera NPC>>
+
+NPC: Ай, что же это делается!!
+
+<<camera Player>>
+NPC: Путник, стой! Мне нужна твоя помощь.
+    -> Конечно, помогу!
+        <<camera NPC>>
+        NPC: Ты настоящий герой!
+        <<jump EndTest>>
+    -> Мне некогда.
+        <<camera NPC>>
+        NPC: Как жаль...
+        <<jump EndTest>>
+===
+
+title: EndTest
+---
+<<camera_reset>>
+NPC: Удачи!
+===
