@@ -72,10 +72,6 @@ namespace Yarn.Unity
         [ShowIf(nameof(useFadeEffect))]
         public float fadeUpDuration = 0.25f;
 
-        [Group("Fade")]
-        [ShowIf(nameof(useFadeEffect))]
-        public float fadeDownDuration = 0.1f;
-
         private const string TruncateLastLineMarkupName = "lastline";
 
         /// <summary>
@@ -187,32 +183,12 @@ namespace Yarn.Unity
                 optionViews.Add(optionView);
             }
 
-            // A completion source that represents the selected option.
-            YarnTaskCompletionSource<DialogueOption?> selectedOptionCompletionSource = new YarnTaskCompletionSource<DialogueOption?>();
-
-            // A cancellation token source that becomes cancelled when any
-            // option item is selected, or when this entire option view is
-            // cancelled
-            var completionCancellationSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken.NextContentToken);
-
-            async YarnTask CancelSourceWhenDialogueCancelled()
-            {
-                await YarnTask.WaitUntilCanceled(completionCancellationSource.Token);
-
-                if (cancellationToken.IsNextContentRequested == true)
-                {
-                    // The overall cancellation token was fired, not just our
-                    // internal 'something was selected' cancellation token.
-                    // This means that the dialogue view has been informed that
-                    // any value it returns will not be used. Set a 'null'
-                    // result on our completion source so that that we can get
-                    // out of here as quickly as possible.
-                    selectedOptionCompletionSource.TrySetResult(null);
-                }
-            }
-
-            // Start waiting 
-            CancelSourceWhenDialogueCancelled().Forget();
+            // UI input completes this on Unity's main thread. Resume the dialogue after
+            // the input event has unwound, including when the player cancels the dialogue.
+            var selection = new System.Threading.Tasks.TaskCompletionSource<DialogueOption?>(
+                System.Threading.Tasks.TaskCreationOptions.RunContinuationsAsynchronously);
+            using var cancellation = cancellationToken.NextContentToken.Register(
+                () => selection.TrySetResult(null));
 
             for (int i = 0; i < dialogueOptions.Length; i++)
             {
@@ -228,8 +204,8 @@ namespace Yarn.Unity
                 optionView.gameObject.SetActive(true);
                 optionView.Option = option;
 
-                optionView.OnOptionSelected = selectedOptionCompletionSource;
-                optionView.completionToken = completionCancellationSource.Token;
+                optionView.OnOptionSelected = selected => selection.TrySetResult(selected);
+                optionView.completionToken = cancellationToken.NextContentToken;
             }
 
             // There is a bug that can happen where in-between option items being configured one can be selected
@@ -337,38 +313,24 @@ namespace Yarn.Unity
                 canvasGroup.blocksRaycasts = true;
             }
 
-            // Wait for a selection to be made, or for the task to be completed.
-            var completedTask = await selectedOptionCompletionSource.Task;
-            completionCancellationSource.Cancel();
+            var chosen = await selection.Task;
 
-            // now one of the option items has been selected so we do cleanup
+            // Hand the choice back immediately. The dialogue must not wait for
+            // a presentation animation after the choices are already unavailable.
             if (canvasGroup != null)
             {
+                canvasGroup.alpha = 0;
                 canvasGroup.interactable = false;
                 canvasGroup.blocksRaycasts = false;
             }
 
-            if (useFadeEffect && canvasGroup != null)
-            {
-                // fade down
-                await Effects.FadeAlphaAsync(canvasGroup, 1, 0, fadeDownDuration, cancellationToken.HurryUpToken, useUnscaledTime: true);
-            }
-
-            // disabling ALL the options views now
             foreach (var optionView in optionViews)
             {
+                optionView.OnOptionSelected = null;
                 optionView.gameObject.SetActive(false);
             }
-            await YarnTask.Yield();
 
-            // if we are cancelled we still need to return but we don't want to have a selection, so we return no selected option
-            if (cancellationToken.NextContentToken.IsCancellationRequested)
-            {
-                return await DialogueRunner.NoOptionSelected;
-            }
-
-            // finally we return the selected option
-            return completedTask;
+            return cancellationToken.NextContentToken.IsCancellationRequested ? null : chosen;
         }
 
         private OptionItem CreateNewOptionView()

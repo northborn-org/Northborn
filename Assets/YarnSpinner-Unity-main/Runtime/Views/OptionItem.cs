@@ -34,7 +34,7 @@ namespace Yarn.Unity
 
         [Group("Appearance"), SerializeField] bool disabledStrikeThrough = true;
 
-        public YarnTaskCompletionSource<DialogueOption?>? OnOptionSelected;
+        internal System.Action<DialogueOption>? OnOptionSelected;
         public System.Threading.CancellationToken completionToken;
 
         private bool hasSubmittedOptionSelection = false;
@@ -155,7 +155,7 @@ namespace Yarn.Unity
             if (hasSubmittedOptionSelection == false && !completionToken.IsCancellationRequested)
             {
                 hasSubmittedOptionSelection = true;
-                OnOptionSelected?.TrySetResult(this.Option);
+                OnOptionSelected?.Invoke(this.Option);
             }
         }
 

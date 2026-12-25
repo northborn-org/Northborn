@@ -1047,7 +1047,6 @@ MonoBehaviour:
   showUnavailableOptions: 0
   useFadeEffect: 1
   fadeUpDuration: 0.25
-  fadeDownDuration: 0.1
 --- !u!1 &8020628925184811234
 GameObject:
   m_ObjectHideFlags: 0
